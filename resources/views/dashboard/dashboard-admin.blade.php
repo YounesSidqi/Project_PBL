@@ -224,11 +224,14 @@
           </td>
           <td class="py-3 px-4">
             <div class="text-slate-800 font-semibold">{{ $sp->posisi_magang ?: 'Intern' }}</div>
+            @if($sp->periode_magang)
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-blue-50 text-[#0056B3] text-[10px] font-bold">{{ $sp->periode_magang }}</span>
+            @endif
             <div class="text-[11px] text-slate-400">
               @if($sp->tanggal_mulai && $sp->tanggal_selesai)
                 {{ $sp->tanggal_mulai->format('d M') }} - {{ $sp->tanggal_selesai->format('d M Y') }}
               @else
-                Semester Genap 2026
+                {{ $sp->periode_magang ?: '2025/2026 Genap' }}
               @endif
             </div>
           </td>
@@ -372,7 +375,7 @@
       <form method="POST" action="{{ route('admin.pengajuan.reset-draft', $sp->id) }}">
         @csrf
         <div class="mb-4">
-          <textarea name="catatan_penolakan" rows="3" placeholder="Keterangan (opsional)..." class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none"></textarea>
+          <textarea name="catatan_penolakan" rows="3" required placeholder="Alasan pengembalian ke Draft (wajib diisi)..." class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none"></textarea>
         </div>
         <div class="flex items-center justify-end gap-2">
           <button type="button" onclick="document.getElementById('modal-reset-draft-{{ $sp->id }}').classList.add('hidden')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
@@ -525,30 +528,30 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha</label>
-          <input type="text" name="bidang_usaha" placeholder="Teknologi Informasi" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha <span class="text-rose-500">*</span></label>
+          <input type="text" name="bidang_usaha" required placeholder="Teknologi Informasi" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Kota</label>
-          <input type="text" name="kota" placeholder="Jakarta" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kota <span class="text-rose-500">*</span></label>
+          <input type="text" name="kota" required placeholder="Jakarta" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         </div>
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Alamat</label>
-        <textarea name="alamat" rows="2" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all"></textarea>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Alamat <span class="text-rose-500">*</span></label>
+        <textarea name="alamat" rows="2" required placeholder="Alamat lengkap perusahaan..." class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all"></textarea>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC</label>
-          <input type="text" name="kontak_person" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC <span class="text-rose-500">*</span></label>
+          <input type="text" name="kontak_person" required placeholder="Nama PIC" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Email PIC</label>
-          <input type="email" name="email_pj" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email PIC <span class="text-rose-500">*</span></label>
+          <input type="email" name="email_pj" required placeholder="pic@perusahaan.co.id" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Telepon</label>
-          <input type="text" name="telepon" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Telepon <span class="text-rose-500">*</span></label>
+          <input type="text" name="telepon" required placeholder="021-xxxxxx" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -574,30 +577,30 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha</label>
-              <input type="text" name="bidang_usaha" value="{{ $ind->bidang_usaha }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha <span class="text-rose-500">*</span></label>
+              <input type="text" name="bidang_usaha" required value="{{ $ind->bidang_usaha }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Kota</label>
-              <input type="text" name="kota" value="{{ $ind->kota }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kota <span class="text-rose-500">*</span></label>
+              <input type="text" name="kota" required value="{{ $ind->kota }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat</label>
-            <textarea name="alamat" rows="2" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">{{ $ind->alamat }}</textarea>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat <span class="text-rose-500">*</span></label>
+            <textarea name="alamat" rows="2" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">{{ $ind->alamat }}</textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC</label>
-              <input type="text" name="kontak_person" value="{{ $ind->kontak_person }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC <span class="text-rose-500">*</span></label>
+              <input type="text" name="kontak_person" required value="{{ $ind->kontak_person }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Email PIC</label>
-              <input type="email" name="email_pj" value="{{ $ind->email_pj }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email PIC <span class="text-rose-500">*</span></label>
+              <input type="email" name="email_pj" required value="{{ $ind->email_pj }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Telepon</label>
-              <input type="text" name="telepon" value="{{ $ind->telepon }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Telepon <span class="text-rose-500">*</span></label>
+              <input type="text" name="telepon" required value="{{ $ind->telepon }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
             </div>
           </div>
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -674,19 +677,24 @@
     <!-- Tambah Mahasiswa Manual -->
     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
       <h3 class="text-sm font-bold font-heading text-slate-800 mb-3">Tambah Mahasiswa Baru</h3>
-      <form method="POST" action="{{ route('admin.mahasiswa.store') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form method="POST" action="{{ route('admin.mahasiswa.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         @csrf
         <input type="text" name="identifier" required placeholder="NIM (cth: 2107411099)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         <input type="text" name="name" required placeholder="Nama Lengkap" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
         <input type="email" name="email" required placeholder="Email (@stu.pnj.ac.id)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
-        <div class="flex gap-2">
-          <select name="prodi" class="flex-1 text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
-            <option value="Teknik Informatika (D4)">Teknik Informatika (D4)</option>
-            <option value="Teknik Komputer & Jaringan (D1/D3)">Teknik Komputer &amp; Jaringan</option>
-            <option value="Broadband Multimedia (D4)">Broadband Multimedia (D4)</option>
+        <input type="text" name="kelas" required placeholder="Kelas (cth: TI-6A)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+        <input type="text" name="angkatan" required value="2023" placeholder="Angkatan (cth: 2023)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+        <input type="text" name="phone" required placeholder="No. HP (cth: 0812xxxx)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+        <div class="sm:col-span-2 lg:col-span-3 flex gap-2">
+          <select name="prodi" required class="flex-1 text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+            <option value="">-- Pilih Program Studi --</option>
+            <option value="Teknik Informatika (D4)" {{ ($admin?->effective_jurusan ?? 'TI') === 'TI' ? 'selected' : '' }}>Teknik Informatika (D4)</option>
+            <option value="Teknik Multimedia dan Jaringan (D4)" {{ ($admin?->effective_jurusan ?? '') === 'TMJ' ? 'selected' : '' }}>Teknik Multimedia dan Jaringan (D4)</option>
+            <option value="Teknik Multimedia Digital (D4)" {{ ($admin?->effective_jurusan ?? '') === 'TMD' ? 'selected' : '' }}>Teknik Multimedia Digital (D4)</option>
+            <option value="Rekayasa Keamanan Siber (D4)" {{ ($admin?->effective_jurusan ?? '') === 'RKS' ? 'selected' : '' }}>Rekayasa Keamanan Siber (D4)</option>
           </select>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">
-            Simpan
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">
+            Simpan Mahasiswa
           </button>
         </div>
       </form>
@@ -816,15 +824,24 @@
             <input type="email" name="email" required value="{{ $m->email }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">No. HP</label>
-            <input type="text" name="phone" value="{{ $m->phone }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. HP <span class="text-rose-500">*</span></label>
+            <input type="text" name="phone" required value="{{ $m->phone }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas <span class="text-rose-500">*</span></label>
+            <input type="text" name="kelas" required value="{{ $m->kelas }}" placeholder="TI-6A" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Angkatan <span class="text-rose-500">*</span></label>
+            <input type="text" name="angkatan" required value="{{ $m->angkatan ?? '2023' }}" placeholder="2023" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi</label>
-            <select name="prodi" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
-              <option value="Teknik Informatika (D4)" {{ $m->prodi === 'Teknik Informatika (D4)' ? 'selected' : '' }}>Teknik Informatika (D4)</option>
-              <option value="Teknik Komputer & Jaringan (D1/D3)" {{ str_contains($m->prodi ?? '', 'Jaringan') ? 'selected' : '' }}>Teknik Komputer &amp; Jaringan</option>
-              <option value="Broadband Multimedia (D4)" {{ str_contains($m->prodi ?? '', 'Multimedia') ? 'selected' : '' }}>Broadband Multimedia (D4)</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-rose-500">*</span></label>
+            <select name="prodi" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              <option value="Teknik Informatika (D4)" {{ str_contains($m->prodi ?? '', 'Informatika') ? 'selected' : '' }}>Teknik Informatika (D4)</option>
+              <option value="Teknik Multimedia dan Jaringan (D4)" {{ str_contains($m->prodi ?? '', 'Jaringan') ? 'selected' : '' }}>Teknik Multimedia dan Jaringan (D4)</option>
+              <option value="Teknik Multimedia Digital (D4)" {{ str_contains($m->prodi ?? '', 'Multimedia Digital') || str_contains($m->prodi ?? '', 'Broadband') ? 'selected' : '' }}>Teknik Multimedia Digital (D4)</option>
+              <option value="Rekayasa Keamanan Siber (D4)" {{ str_contains($m->prodi ?? '', 'Siber') ? 'selected' : '' }}>Rekayasa Keamanan Siber (D4)</option>
             </select>
           </div>
         </div>
@@ -842,12 +859,22 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Posisi PKL</label>
-            <input type="text" name="posisi_magang" value="{{ $pmAktif?->posisi_magang }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Periode Magang <span class="text-rose-500">*</span></label>
+            <select name="periode_magang" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+              @foreach(\App\Models\PengajuanMagang::PERIODE_LIST as $periodeOpt)
+                <option value="{{ $periodeOpt }}" {{ ($pmAktif?->periode_magang ?? \App\Models\PengajuanMagang::DEFAULT_PERIODE) === $periodeOpt ? 'selected' : '' }}>
+                  {{ $periodeOpt }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Posisi PKL <span class="text-rose-500">*</span></label>
+            <input type="text" name="posisi_magang" required value="{{ $pmAktif?->posisi_magang ?: 'Software Engineer Intern' }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Status Surat Pengantar</label>
-            <select name="status_surat_pengantar" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+            <select name="status_surat_pengantar" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
               <option value="pending" {{ $pmAktif?->status_surat_pengantar === 'pending' ? 'selected' : '' }}>Pending</option>
               <option value="diterbitkan" {{ $pmAktif?->status_surat_pengantar === 'diterbitkan' ? 'selected' : '' }}>Diterbitkan (Accept)</option>
               <option value="draft" {{ $pmAktif?->status_surat_pengantar === 'draft' ? 'selected' : '' }}>Draft (Buka Kunci Form)</option>
@@ -873,7 +900,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Status Dosen</label>
-            <select name="status_dosen" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+            <select name="status_dosen" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
               <option value="pending" {{ $pmAktif?->status_dosen === 'pending' ? 'selected' : '' }}>Pending</option>
               <option value="usulan" {{ $pmAktif?->status_dosen === 'usulan' ? 'selected' : '' }}>Usulan</option>
               <option value="acc_kps" {{ $pmAktif?->status_dosen === 'acc_kps' || $m->dosen_id ? 'selected' : '' }}>ACC KPS</option>

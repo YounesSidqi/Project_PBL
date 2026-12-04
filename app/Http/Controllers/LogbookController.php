@@ -142,7 +142,10 @@ class LogbookController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:approved,pending,revision'],
-            'feedback' => ['nullable', 'string', 'max:1000'],
+            'feedback' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'feedback.required' => 'Catatan dosen wajib diisi saat meninjau logbook.',
+            'feedback.min' => 'Catatan dosen minimal 3 karakter.',
         ]);
 
         $now = now();

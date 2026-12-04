@@ -155,8 +155,8 @@
           <input type="text" name="modul_pekerjaan" required placeholder="Contoh: Pembuatan REST API Modul Pembayaran" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Target Periode</label>
-          <input type="text" name="target_minggu" placeholder="Minggu 1-2" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Periode <span class="text-rose-500">*</span></label>
+          <input type="text" name="target_minggu" required placeholder="Minggu 1-2" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
         </div>
       </div>
 

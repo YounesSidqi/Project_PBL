@@ -288,8 +288,10 @@ class AdminController extends Controller
             'identifier' => 'required|string|max:50|unique:users,identifier',
             'email' => 'required|email|max:255|unique:users,email',
             'prodi' => 'required|string|max:100',
+            'kelas' => 'required|string|max:30',
+            'angkatan' => 'required|string|max:10',
             'jurusan' => 'nullable|string|max:20',
-            'phone' => 'nullable|string|max:25',
+            'phone' => 'required|string|max:25',
         ]);
 
         /** @var User|null $admin */
@@ -308,6 +310,8 @@ class AdminController extends Controller
             'email' => $request->email,
             'prodi' => $request->prodi,
             'jurusan' => $resolvedJurusan ?? ($admin?->effective_jurusan ?? 'TI'),
+            'kelas' => strtoupper(trim((string) $request->kelas)),
+            'angkatan' => trim((string) $request->angkatan),
             'phone' => $request->phone,
             'role' => 'mahasiswa',
             'password' => Hash::make($defaultPassword),
@@ -333,6 +337,9 @@ class AdminController extends Controller
         $importedCount = 0;
         $skippedCount = 0;
 
+        /** @var User|null $admin */
+        $admin = Auth::user();
+
         foreach ($lines as $index => $line) {
             if ($index === 0 && (str_contains(strtolower($line), 'nim') || str_contains(strtolower($line), 'nama'))) {
                 // Header line, skip
@@ -351,9 +358,12 @@ class AdminController extends Controller
                 $email = trim($cols[2] ?? '');
                 $prodi = trim($cols[3] ?? 'Teknik Informatika (D4)');
                 $phone = trim($cols[4] ?? '');
+                $kelas = trim($cols[5] ?? '');
+                $angkatan = trim($cols[6] ?? '2023');
 
                 if (! empty($nim) && ! empty($nama)) {
                     $emailVal = ! empty($email) ? $email : "{$nim}@stu.pnj.ac.id";
+                    $resolvedJurusan = $admin?->effective_jurusan ?? User::resolveJurusanCode(null, $prodi) ?? 'TI';
 
                     $existing = User::where('identifier', $nim)->orWhere('email', $emailVal)->first();
                     if (! $existing) {
@@ -362,6 +372,9 @@ class AdminController extends Controller
                             'identifier' => $nim,
                             'email' => $emailVal,
                             'prodi' => $prodi,
+                            'jurusan' => $resolvedJurusan,
+                            'kelas' => $kelas !== '' ? strtoupper($kelas) : "{$resolvedJurusan}-6A",
+                            'angkatan' => $angkatan !== '' ? $angkatan : '2023',
                             'phone' => $phone,
                             'role' => 'mahasiswa',
                             'password' => Hash::make('password123'),
@@ -455,12 +468,12 @@ class AdminController extends Controller
     {
         $request->validate([
             'nama_perusahaan' => 'required|string|max:255',
-            'bidang_usaha' => 'nullable|string|max:150',
-            'kota' => 'nullable|string|max:100',
-            'alamat' => 'nullable|string|max:500',
-            'kontak_person' => 'nullable|string|max:150',
-            'email_pj' => 'nullable|email|max:150',
-            'telepon' => 'nullable|string|max:50',
+            'bidang_usaha' => 'required|string|max:150',
+            'kota' => 'required|string|max:100',
+            'alamat' => 'required|string|max:500',
+            'kontak_person' => 'required|string|max:150',
+            'email_pj' => 'required|email|max:150',
+            'telepon' => 'required|string|max:50',
         ]);
 
         $industri = Industri::create([
@@ -692,10 +705,12 @@ class AdminController extends Controller
         $this->authorizeJurusan($pengajuan->mahasiswa);
 
         $request->validate([
-            'catatan_penolakan' => 'nullable|string|max:1000',
+            'catatan_penolakan' => 'required|string|max:1000',
+        ], [
+            'catatan_penolakan.required' => 'Alasan / keterangan pengembalian ke Draft wajib diisi.',
         ]);
 
-        $catatan = $request->input('catatan_penolakan') ?: 'Mahasiswa dinyatakan ditolak oleh pihak perusahaan. Admin mengembalikan status ke Draft Request untuk pengajuan mitra industri baru.';
+        $catatan = trim((string) $request->input('catatan_penolakan'));
 
         $pengajuan->update([
             'status_surat_pengantar' => 'draft',
@@ -721,9 +736,12 @@ class AdminController extends Controller
             'identifier' => 'required|string|max:50|unique:users,identifier,'.$mahasiswa->id,
             'email' => 'required|email|max:255|unique:users,email,'.$mahasiswa->id,
             'prodi' => 'required|string|max:100',
-            'phone' => 'nullable|string|max:25',
+            'kelas' => 'required|string|max:30',
+            'angkatan' => 'required|string|max:10',
+            'phone' => 'required|string|max:25',
             'dosen_id' => 'nullable|exists:users,id',
             'industri_id' => 'nullable|exists:industris,id',
+            'periode_magang' => 'nullable|string|max:50',
             'posisi_magang' => 'nullable|string|max:150',
             'status_surat_pengantar' => 'nullable|in:draft,pending,diterbitkan,ditolak',
             'status_dosen' => 'nullable|in:pending,usulan,acc_kps',
@@ -743,6 +761,8 @@ class AdminController extends Controller
             'identifier' => $request->identifier,
             'email' => $request->email,
             'prodi' => $request->prodi,
+            'kelas' => strtoupper(trim((string) $request->kelas)),
+            'angkatan' => trim((string) $request->angkatan),
             'phone' => $request->phone,
             'dosen_id' => $dosenId,
         ]);
@@ -759,6 +779,7 @@ class AdminController extends Controller
                     'industri_id' => (int) $request->industri_id,
                     'dosen_id' => $dosenId,
                     'posisi_magang' => $request->posisi_magang ?: ($pengajuan?->posisi_magang ?: 'Software Engineer Intern'),
+                    'periode_magang' => $request->periode_magang ?: ($pengajuan?->periode_magang ?: PengajuanMagang::DEFAULT_PERIODE),
                     'tanggal_mulai' => $request->tanggal_mulai ?: $pengajuan?->tanggal_mulai,
                     'tanggal_selesai' => $request->tanggal_selesai ?: $pengajuan?->tanggal_selesai,
                     'status_surat_pengantar' => $statusSurat,
@@ -784,6 +805,7 @@ class AdminController extends Controller
             $pengajuan->update([
                 'dosen_id' => $dosenId,
                 'posisi_magang' => $request->filled('posisi_magang') ? $request->posisi_magang : $pengajuan->posisi_magang,
+                'periode_magang' => $request->filled('periode_magang') ? $request->periode_magang : $pengajuan->periode_magang,
                 'tanggal_mulai' => $request->filled('tanggal_mulai') ? $request->tanggal_mulai : $pengajuan->tanggal_mulai,
                 'tanggal_selesai' => $request->filled('tanggal_selesai') ? $request->tanggal_selesai : $pengajuan->tanggal_selesai,
                 'status_surat_pengantar' => $statusSurat,
@@ -863,12 +885,12 @@ class AdminController extends Controller
     {
         $request->validate([
             'nama_perusahaan' => 'required|string|max:255',
-            'bidang_usaha' => 'nullable|string|max:150',
-            'kota' => 'nullable|string|max:100',
-            'alamat' => 'nullable|string|max:500',
-            'kontak_person' => 'nullable|string|max:150',
-            'email_pj' => 'nullable|email|max:150',
-            'telepon' => 'nullable|string|max:50',
+            'bidang_usaha' => 'required|string|max:150',
+            'kota' => 'required|string|max:100',
+            'alamat' => 'required|string|max:500',
+            'kontak_person' => 'required|string|max:150',
+            'email_pj' => 'required|email|max:150',
+            'telepon' => 'required|string|max:50',
             'status_verifikasi' => 'required|in:pending,acc,reject',
         ]);
 

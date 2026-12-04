@@ -293,6 +293,39 @@ def normalize_form_input(form_key: str, raw_data: Any) -> Dict[str, Dict[str, fl
     return normalized
 
 
+def resolve_grade(score: float) -> str:
+    """
+    Konversi nilai akhir skala 0-100 (1 desimal) ke huruf mutu (Grade):
+      81.0 - 100.0 : A
+      76.0 -  80.9 : A-
+      72.0 -  75.9 : B+
+      68.0 -  71.9 : B
+      64.0 -  67.9 : B-
+      60.0 -  63.9 : C+
+      56.0 -  59.9 : C
+      41.0 -  55.9 : D
+       0.0 -  40.9 : E
+    """
+    rounded = round(float(score), 1)
+    if rounded >= 81.0:
+        return "A"
+    if rounded >= 76.0:
+        return "A-"
+    if rounded >= 72.0:
+        return "B+"
+    if rounded >= 68.0:
+        return "B"
+    if rounded >= 64.0:
+        return "B-"
+    if rounded >= 60.0:
+        return "C+"
+    if rounded >= 56.0:
+        return "C"
+    if rounded >= 41.0:
+        return "D"
+    return "E"
+
+
 def compute_fuzzy_sugeno(f5_raw: Any, f6_raw: Any) -> Dict[str, Any]:
     """
     Hitung nilai Fuzzy Sugeno Orde-1 untuk setiap kategori pada Form F5 (bobot 40%)
@@ -343,6 +376,7 @@ def compute_fuzzy_sugeno(f5_raw: Any, f6_raw: Any) -> Dict[str, Any]:
 
     final_score = max(0.0, min(100.0, round((total_f5 * w_f5) + (total_f6 * w_f6), 1)))
     display_score = f"{final_score:.1f}/100"
+    grade = resolve_grade(final_score)
 
     return {
         "status": "success",
@@ -374,6 +408,7 @@ def compute_fuzzy_sugeno(f5_raw: Any, f6_raw: Any) -> Dict[str, Any]:
         "score_num": final_score,
         "max_score": 100,
         "percentage": final_score,
+        "grade": grade,
         "display": display_score,
     }
 

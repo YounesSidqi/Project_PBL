@@ -213,9 +213,9 @@
     <!-- D. Catatan Dosen -->
     <div>
       <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-        D. Catatan Evaluasi Dosen
+        D. Catatan Evaluasi Dosen <span class="text-rose-500">*</span>
       </label>
-      <textarea name="catatan_dosen" rows="3" {{ $isLockedF6 ? 'disabled readonly' : '' }} placeholder="Tuliskan catatan evaluasi atau revisi akhir laporan..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#0056B3]/20 focus:border-[#0056B3]">{{ old('catatan_dosen', $evalF6?->catatan_dosen) }}</textarea>
+      <textarea name="catatan_dosen" rows="3" required {{ $isLockedF6 ? 'disabled readonly' : '' }} placeholder="Tuliskan catatan evaluasi atau revisi akhir laporan..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#0056B3]/20 focus:border-[#0056B3]">{{ old('catatan_dosen', $evalF6?->catatan_dosen) }}</textarea>
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -259,12 +259,44 @@
     </div>
 
     @if($selectedPengajuan->nilai_akhir_fuzzy)
-      <div class="bg-white/10 border border-emerald-400/40 px-4 py-2 rounded-xl text-center shrink-0">
-        <span class="text-[10px] text-emerald-300 font-bold uppercase block">Skor Akhir</span>
-        <div class="text-xl font-black font-heading text-emerald-300">{{ $selectedPengajuan->nilai_akhir_fuzzy }}</div>
-        <span class="text-[10px] text-slate-300">{{ $selectedPengajuan->fuzzy_percentage ?? '86.4' }}%</span>
+      @php
+        $dosenFinalGrade = $selectedPengajuan->grade;
+        $dosenGradeBadgeClass = match (true) {
+          in_array($dosenFinalGrade, ['A', 'A-'], true) => 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+          in_array($dosenFinalGrade, ['B+', 'B', 'B-'], true) => 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+          in_array($dosenFinalGrade, ['C+', 'C'], true) => 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+          default => 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+        };
+      @endphp
+      <div class="bg-white/10 border border-emerald-400/40 px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0">
+        <div class="text-center">
+          <span class="text-[10px] text-emerald-300 font-bold uppercase block">Skor Akhir</span>
+          <div class="text-xl font-black font-heading text-emerald-300">{{ $selectedPengajuan->nilai_akhir_fuzzy }}</div>
+          <span class="text-[10px] text-slate-300">{{ $selectedPengajuan->fuzzy_percentage ?? '86.4' }}%</span>
+        </div>
+        @if($dosenFinalGrade)
+          <div class="border-l border-white/15 pl-3 text-center">
+            <span class="text-[10px] text-slate-300 font-bold uppercase block">Grade</span>
+            <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-lg border text-base font-black font-heading {{ $dosenGradeBadgeClass }}">
+              {{ $dosenFinalGrade }}
+            </span>
+          </div>
+        @endif
       </div>
     @endif
+  </div>
+
+  <div class="text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span class="font-bold text-slate-200">Skala Grade:</span>
+    <span><strong>A</strong> (81–100)</span>
+    <span><strong>A-</strong> (76–80,9)</span>
+    <span><strong>B+</strong> (72–75,9)</span>
+    <span><strong>B</strong> (68–71,9)</span>
+    <span><strong>B-</strong> (64–67,9)</span>
+    <span><strong>C+</strong> (60–63,9)</span>
+    <span><strong>C</strong> (56–59,9)</span>
+    <span><strong>D</strong> (41–55,9)</span>
+    <span><strong>E</strong> (01–40,9)</span>
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">

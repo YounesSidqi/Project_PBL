@@ -85,6 +85,8 @@ class PrdCompleteFlowTest extends TestCase
             'identifier' => '2107411099',
             'email' => 'budi.santoso@stu.pnj.ac.id',
             'prodi' => 'Teknik Informatika',
+            'kelas' => 'TI-6A',
+            'angkatan' => '2023',
             'phone' => '08123456789',
         ]);
 
@@ -109,12 +111,21 @@ class PrdCompleteFlowTest extends TestCase
 
     public function test_mahasiswa_can_request_surat_pengantar_and_admin_approves(): void
     {
+        Storage::fake('public');
+
         $response = $this->actingAs($this->mahasiswa)->post(route('mahasiswa.request-surat'), [
             'nama_perusahaan' => 'PT Bank Mandiri (Persero) Tbk',
+            'bidang_usaha' => 'Perbankan & Finansial Digital',
             'alamat' => 'Plaza Mandiri, Jl. Jend. Gatot Subroto Kav. 36-38 Jakarta',
             'kota' => 'Jakarta Selatan',
+            'kontak_person' => 'Rudi Hartono',
+            'email_pj' => 'hrd@bankmandiri.co.id',
+            'telepon' => '0215265045',
+            'periode_magang' => '2025/2026 Genap',
+            'posisi_magang' => 'Software Engineer Intern',
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-08-31',
+            'file_surat_keterangan' => UploadedFile::fake()->create('bukti_mandiri.pdf', 120, 'application/pdf'),
         ]);
 
         $response->assertRedirect();
@@ -313,6 +324,7 @@ class PrdCompleteFlowTest extends TestCase
             'skor_justifikasi' => 8.5,
             'skor_rutinitas_bimbingan' => 14,
             'skor_progres' => 13.5,
+            'catatan_dosen' => 'Laporan tersusun sangat baik dan sesuai rubrik.',
         ]);
         $f6Response->assertRedirect();
         $this->assertDatabaseHas('form_f6_evaluasi', [
@@ -331,6 +343,7 @@ class PrdCompleteFlowTest extends TestCase
             'skor_justifikasi' => 8.5,
             'skor_rutinitas_bimbingan' => 14,
             'skor_progres' => 13.5,
+            'catatan_dosen' => 'Revisi judul sudah sangat tepat.',
         ])->assertRedirect();
         $this->assertEquals(9.5, $pengajuan->fresh()->evaluasiF6->skor_kesesuaian_judul);
 
@@ -349,6 +362,7 @@ class PrdCompleteFlowTest extends TestCase
             'skor_justifikasi' => 6,
             'skor_rutinitas_bimbingan' => 6,
             'skor_progres' => 6,
+            'catatan_dosen' => 'Percobaan ubah setelah kunci.',
         ])->assertSessionHas('error');
         $this->assertEquals(9.5, $pengajuan->fresh()->evaluasiF6->skor_kesesuaian_judul);
 
@@ -550,6 +564,8 @@ class PrdCompleteFlowTest extends TestCase
 
     public function test_mahasiswa_inputs_company_and_admin_verifies_or_forwards_to_existing_industri(): void
     {
+        Storage::fake('public');
+
         // 1. Mahasiswa menginput perusahaan baru beserta detail lengkap (PRD 5.2)
         $response = $this->actingAs($this->mahasiswa)->post(route('mahasiswa.request-surat'), [
             'nama_perusahaan' => 'PT Nusantara Cloud Digital',
@@ -559,9 +575,11 @@ class PrdCompleteFlowTest extends TestCase
             'kontak_person' => 'Hendra Wijaya, M.Kom.',
             'email_pj' => 'hendra.wijaya@nusantaracloud.id',
             'telepon' => '081122334455',
+            'periode_magang' => '2025/2026 Genap',
             'posisi_magang' => 'DevOps Engineer Intern',
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-08-31',
+            'file_surat_keterangan' => UploadedFile::fake()->create('bukti_nusantara.pdf', 120, 'application/pdf'),
         ]);
 
         $response->assertRedirect();
@@ -630,9 +648,12 @@ class PrdCompleteFlowTest extends TestCase
             'identifier' => '2107411002',
             'email' => '2107411002@stu.pnj.ac.id',
             'prodi' => 'Teknik Informatika (D4)',
+            'kelas' => 'TI-6A',
+            'angkatan' => '2023',
             'phone' => '081299998888',
             'dosen_id' => $this->dosen->id,
             'industri_id' => $this->industri->id,
+            'periode_magang' => '2025/2026 Genap',
             'posisi_magang' => 'Senior Cloud Intern',
             'status_surat_pengantar' => 'diterbitkan',
             'status_dosen' => 'acc_kps',
@@ -661,6 +682,8 @@ class PrdCompleteFlowTest extends TestCase
 
     public function test_mahasiswa_dashboard_progressive_step_by_step_flow(): void
     {
+        Storage::fake('public');
+
         // TAHAP 1: Belum mengajukan surat pengantar -> Hanya Card Surat Pengantar yang tampil
         $step1View = $this->actingAs($this->mahasiswa)->get(route('dashboard.mahasiswa'));
         $step1View->assertOk();
@@ -676,7 +699,12 @@ class PrdCompleteFlowTest extends TestCase
             'name' => 'Ahmad Fauzi',
             'identifier' => '2107411002',
             'prodi' => 'Teknik Informatika (D4)',
+            'kelas' => 'TI-6A',
+            'angkatan' => '2023',
             'phone' => '081234567890',
+            'periode_magang' => '2025/2026 Genap',
+            'nama_perusahaan' => 'PT Siber Kreasi Nusantara',
+            'alamat_perusahaan' => 'Jl. TB Simatupang Kav. 10',
             'posisi_magang' => 'Cloud Engineer Intern',
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-08-31',
@@ -714,9 +742,11 @@ class PrdCompleteFlowTest extends TestCase
             'kontak_person' => 'Rizki Pratama',
             'email_pj' => 'hrd@siberkreasi.id',
             'telepon' => '021778899',
+            'periode_magang' => '2025/2026 Genap',
             'posisi_magang' => 'Cloud Security Intern',
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-08-31',
+            'file_surat_keterangan' => UploadedFile::fake()->create('bukti_siber.pdf', 120, 'application/pdf'),
         ])->assertRedirect();
 
         $industriBaru = Industri::where('nama_perusahaan', 'PT Siber Kreasi Nusantara')->first();
@@ -833,7 +863,10 @@ class PrdCompleteFlowTest extends TestCase
             'name' => 'Ahmad Fauzi',
             'identifier' => '2107411002',
             'prodi' => 'Teknik Informatika (D4)',
+            'kelas' => 'TI-6A',
+            'angkatan' => '2023',
             'phone' => '081234567890',
+            'periode_magang' => '2025/2026 Genap',
             'nama_perusahaan' => 'PT Bank Rakyat Indonesia (Persero) Tbk',
             'alamat_perusahaan' => 'Gedung BRI 1, Jl. Jenderal Sudirman Kav.44-46, Jakarta Pusat',
             'posisi_magang' => 'Backend Engineer Intern',
@@ -861,6 +894,7 @@ class PrdCompleteFlowTest extends TestCase
         $this->actingAs($this->mahasiswa)->post(route('mahasiswa.request-surat'), [
             'tahap' => 'perusahaan',
             'industri_id' => $this->industri->id,
+            'periode_magang' => '2025/2026 Genap',
             'posisi_magang' => 'Cloud Infrastructure Intern',
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-08-31',

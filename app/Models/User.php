@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Logbook> $logbooks
  * @property-read Collection<int, Logbook> $mentoredLogbooks
  */
-#[Fillable(['name', 'email', 'password', 'role', 'identifier', 'prodi', 'jurusan', 'phone', 'dosen_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'identifier', 'prodi', 'jurusan', 'kelas', 'angkatan', 'phone', 'dosen_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

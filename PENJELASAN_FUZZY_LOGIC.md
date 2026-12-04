@@ -162,9 +162,23 @@ Setelah kelima kategori menghasilkan skor fuzzy masing-masing:
    $$\text{total\_f5} = \text{clamp}\big(Z_{\text{softskill}} + Z_{\text{hardskill}},\ 0,\ 100\big)$$
 2. **Total Skor Fuzzy Form F6 (Maks 100):**
    $$\text{total\_f6} = \text{clamp}\big(Z_{\text{pelaporan}} + Z_{\text{presentasi}} + Z_{\text{bimbingan}},\ 0,\ 100\big)$$
-3. **Nilai Akhir PKL (Skala 0 – 100, dibulatkan 1 desimal):**
+3. **Nilai Akhir PKL (Skala 0 – 100, dibulatkan 1 desimal) & Konversi Grade:**
    $$\text{final\_score} = \text{round}\big((0.40 \times \text{total\_f5}) + (0.60 \times \text{total\_f6}),\ 1\big)$$
    $$\text{display} = \text{"}\text{final\_score}\text{/100"}$$
+
+   Selanjutnya, skor akhir dikonversi menjadi **Grade (Nilai Huruf)** oleh fungsi `resolve_grade()` di `scripts/compute_fuzzy.py` (serta `FuzzyScoringService::resolveGrade()` di PHP) dan disimpan ke kolom `grade_akhir`:
+
+| Rentang Nilai Akhir | Grade |
+| :---: | :---: |
+| `81 – 100` | **A** |
+| `76 – 80,9` | **A-** |
+| `72 – 75,9` | **B+** |
+| `68 – 71,9` | **B** |
+| `64 – 67,9` | **B-** |
+| `60 – 63,9` | **C+** |
+| `56 – 59,9` | **C** |
+| `41 – 55,9` | **D** |
+| `01 – 40,9` | **E** |
 
 ---
 
@@ -208,7 +222,7 @@ Setelah kelima kategori menghasilkan skor fuzzy masing-masing:
 - **Total F5 Fuzzy:** $42.67 + 42.67 = \mathbf{85.34}$ *(mentah: 84.0)*
 - **Total F6 Fuzzy:** $24.84 + 34.57 + 27.55 = \mathbf{86.96}$ *(mentah: 85.5)*
 - **Nilai Akhir Fuzzy:**
-  $$(0.40 \times 85.34) + (0.60 \times 86.96) = 34.136 + 52.176 = 86.312 \approx \mathbf{86.3/100}$$
+  $$(0.40 \times 85.34) + (0.60 \times 86.96) = 34.136 + 52.176 = 86.312 \approx \mathbf{86.3/100}\ \text{(Grade \textbf{A})}$$
   *(Sebagai perbandingan, bobot mentah tanpa fuzzy = $0.40(84.0) + 0.60(85.5) = 84.9$).*
 
 ---
@@ -238,7 +252,7 @@ Setelah kelima kategori menghasilkan skor fuzzy masing-masing:
 - **Total F5 Fuzzy:** $29.16 + 28.55 = \mathbf{57.71}$ *(mentah: 61.5)*
 - **Total F6 Fuzzy:** $16.76 + 23.58 + 17.37 = \mathbf{57.71}$ *(mentah: 61.5)*
 - **Nilai Akhir Fuzzy:**
-  $$(0.40 \times 57.71) + (0.60 \times 57.71) = \mathbf{57.7/100}$$
+  $$(0.40 \times 57.71) + (0.60 \times 57.71) = \mathbf{57.7/100}\ \text{(Grade \textbf{C})}$$
   *(Terlihat jelas bahwa ketika seluruh kategori berada pada wilayah Kurang–Cukup, aturan R1 & R2 memberikan penyesuaian turun secara proporsional dari 61.5 menjadi 57.7).*
 
 ---

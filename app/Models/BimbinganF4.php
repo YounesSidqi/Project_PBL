@@ -44,6 +44,8 @@ class BimbinganF4 extends Model
         'jam_bimbingan',
         'deskripsi_jadwal',
         'materi_bimbingan',
+        'catatan_pertemuan',
+        'foto_pertemuan',
         'progres_laporan',
         'catatan_dosen',
         'catatan_revisi_jadwal',

@@ -85,7 +85,11 @@
         <h4 class="text-sm font-bold text-slate-900 mt-0.5">Kombinasi Evaluasi Industri (Form F5 - 40%) &amp; Evaluasi Dosen (Form F6 - 60%)</h4>
       </div>
 
-      <div class="grid grid-cols-3 gap-3 text-center border-t border-b border-slate-200 py-3 my-2">
+      @php
+        $f7Grade = $pengajuan->grade ?? \App\Services\FuzzyScoringService::resolveGrade((float) ($pengajuan->fuzzy_percentage ?? 90.0));
+        $f7IsPassing = ! in_array($f7Grade, ['D', 'E'], true);
+      @endphp
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center border-t border-b border-slate-200 py-3 my-2">
         <div>
           <span class="text-[10px] text-slate-500 font-bold uppercase block">Skor F5 (Industri)</span>
           <span class="text-base font-extrabold text-[#02796B] font-mono">{{ $pengajuan->evaluasiF5->rata_rata_f5 ?? 88.0 }}/100</span>
@@ -99,10 +103,17 @@
           <span class="text-[10px] text-purple-700 font-black uppercase block">Nilai Akhir Fuzzy</span>
           <span class="text-lg font-black text-purple-900 font-mono">{{ $pengajuan->nilai_akhir_fuzzy ?? '90.0/100' }}</span>
         </div>
+        <div>
+          <span class="text-[10px] text-emerald-700 font-black uppercase block">Grade / Nilai Huruf</span>
+          <span class="text-lg font-black {{ $f7IsPassing ? 'text-emerald-700' : 'text-rose-700' }} font-mono">{{ $f7Grade }}</span>
+        </div>
       </div>
 
       <div class="text-center text-xs text-slate-600 mt-2">
-        Status Kelulusan: <strong class="text-emerald-700 font-bold uppercase">LULUS DENGAN PREDIKAT SANGAT MEMUASKAN ({{ $pengajuan->fuzzy_percentage ?? 86.4 }}%)</strong>
+        Status Kelulusan:
+        <strong class="{{ $f7IsPassing ? 'text-emerald-700' : 'text-rose-700' }} font-bold uppercase">
+          {{ $f7IsPassing ? 'LULUS' : 'TIDAK LULUS' }} — GRADE {{ $f7Grade }} ({{ $pengajuan->fuzzy_percentage ?? 90.0 }}%)
+        </strong>
       </div>
     </div>
 

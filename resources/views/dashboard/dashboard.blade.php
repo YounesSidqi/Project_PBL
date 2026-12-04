@@ -199,6 +199,16 @@
 
 <!-- Hasil Nilai Akhir Fuzzy Logic -->
 @if($pengajuanAktif && $pengajuanAktif->nilai_akhir_fuzzy)
+@php
+  $finalGrade = $pengajuanAktif->grade;
+  $gradeBadgeClass = match (true) {
+    in_array($finalGrade, ['A', 'A-'], true) => 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+    in_array($finalGrade, ['B+', 'B', 'B-'], true) => 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+    in_array($finalGrade, ['C+', 'C'], true) => 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+    default => 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+  };
+  $isPassingGrade = ! in_array($finalGrade, ['D', 'E'], true);
+@endphp
 <div class="rounded-2xl bg-slate-900 text-white p-5 shadow-sm border border-teal-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
   <div class="flex items-center gap-4">
     <div class="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center justify-center shrink-0">
@@ -206,10 +216,19 @@
     </div>
     <div>
       <span class="text-[10px] font-bold uppercase tracking-wider text-teal-300">Nilai Akhir PKL (F5 40% + F6 60%)</span>
-      <h3 class="text-lg sm:text-xl font-black font-heading text-white mt-0.5">
-        Skor: <span class="text-teal-300 font-mono">{{ $pengajuanAktif->nilai_akhir_fuzzy }}</span>
-        <span class="text-xs font-semibold text-emerald-400 ml-1">({{ $pengajuanAktif->fuzzy_percentage }}% — Lulus)</span>
-      </h3>
+      <div class="flex items-center gap-2.5 flex-wrap mt-0.5">
+        <h3 class="text-lg sm:text-xl font-black font-heading text-white">
+          Skor: <span class="text-teal-300 font-mono">{{ $pengajuanAktif->nilai_akhir_fuzzy }}</span>
+        </h3>
+        @if($finalGrade)
+          <span class="px-2.5 py-0.5 rounded-lg border text-xs sm:text-sm font-black font-heading tracking-wide {{ $gradeBadgeClass }}">
+            Grade {{ $finalGrade }}
+          </span>
+        @endif
+        <span class="text-xs font-semibold {{ $isPassingGrade ? 'text-emerald-400' : 'text-rose-400' }}">
+          ({{ $pengajuanAktif->fuzzy_percentage }}% — {{ $isPassingGrade ? 'Lulus' : 'Tidak Lulus' }})
+        </span>
+      </div>
     </div>
   </div>
 
@@ -609,9 +628,6 @@
               <div class="min-w-0">
                 <h5 class="text-xs font-bold text-slate-800 truncate">Sesi {{ $sesiBimb->sesi_ke }}: {{ $sesiBimb->materi_bimbingan }}</h5>
                 <p class="text-[11px] text-slate-500 truncate">
-                  @if($sesiBimb->jam_bimbingan)
-                    <span class="font-mono font-semibold text-[#0056B3]">{{ $sesiBimb->jam_bimbingan }} WIB</span> •
-                  @endif
                   @if($bimbSelesai)
                     <span class="text-emerald-700 font-semibold">Selesai</span>{{ $sesiBimb->catatan_dosen ? ' — ' . $sesiBimb->catatan_dosen : '' }}
                   @elseif($bimbBerjalan)
@@ -748,6 +764,28 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kelas <span class="text-rose-500">*</span></label>
+          <input type="text" name="kelas" required value="{{ Auth::user()->kelas }}" placeholder="Contoh: TI-6A" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Angkatan <span class="text-rose-500">*</span></label>
+          <input type="text" name="angkatan" required value="{{ Auth::user()->angkatan ?? '2023' }}" placeholder="Contoh: 2023" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Periode Magang <span class="text-rose-500">*</span></label>
+          <select name="periode_magang" required class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+            <option value="">-- Pilih Periode --</option>
+            @foreach(\App\Models\PengajuanMagang::PERIODE_LIST as $periodeOpt)
+              <option value="{{ $periodeOpt }}" {{ ($pengajuanAktif?->periode_magang ?? \App\Models\PengajuanMagang::DEFAULT_PERIODE) === $periodeOpt ? 'selected' : '' }}>
+                {{ $periodeOpt }}
+              </option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan Tujuan <span class="text-rose-500">*</span></label>
         <input type="text" name="nama_perusahaan" required value="{{ $pengajuanAktif?->nama_perusahaan_surat ?? '' }}" placeholder="Contoh: PT Telekomunikasi Seluler (Telkomsel)" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
@@ -827,56 +865,69 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan <span class="text-rose-500">*</span></label>
-            <input type="text" name="nama_perusahaan" id="input-nama-perusahaan" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->nama_perusahaan ?? '') : '' }}" placeholder="PT Contoh Nusantara" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <input type="text" name="nama_perusahaan" id="input-nama-perusahaan" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->nama_perusahaan ?? '') : '' }}" placeholder="PT Contoh Nusantara" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha</label>
-            <input type="text" name="bidang_usaha" value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->bidang_usaha ?? '') : '' }}" placeholder="Teknologi Informasi" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha <span class="text-rose-500">*</span></label>
+            <input type="text" name="bidang_usaha" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->bidang_usaha ?? '') : '' }}" placeholder="Teknologi Informasi" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kota</label>
-            <input type="text" name="kota" value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->kota ?? '') : '' }}" placeholder="Jakarta Selatan" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kota <span class="text-rose-500">*</span></label>
+            <input type="text" name="kota" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->kota ?? '') : '' }}" placeholder="Jakarta Selatan" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Telepon Perusahaan</label>
-            <input type="text" name="telepon" value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->telepon ?? '') : '' }}" placeholder="021-xxxxxx" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Telepon Perusahaan <span class="text-rose-500">*</span></label>
+            <input type="text" name="telepon" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->telepon ?? '') : '' }}" placeholder="021-xxxxxx" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
-          <textarea name="alamat" rows="2" placeholder="Alamat lengkap perusahaan..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5">{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->alamat ?? '') : '' }}</textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
+          <textarea name="alamat" rows="2" required placeholder="Alamat lengkap perusahaan..." class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->alamat ?? '') : '' }}</textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / HRD</label>
-            <input type="text" name="kontak_person" value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->kontak_person ?? '') : '' }}" placeholder="Nama Kontak Person" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / HRD <span class="text-rose-500">*</span></label>
+            <input type="text" name="kontak_person" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->kontak_person ?? '') : '' }}" placeholder="Nama Kontak Person" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC</label>
-            <input type="email" name="email_pj" value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->email_pj ?? '') : '' }}" placeholder="hrd@perusahaan.co.id" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC <span class="text-rose-500">*</span></label>
+            <input type="email" name="email_pj" required value="{{ $pengajuanAktif?->industri?->status_verifikasi !== 'acc' ? ($pengajuanAktif?->industri?->email_pj ?? '') : '' }}" placeholder="hrd@perusahaan.co.id" class="industri-baru-field w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
         </div>
       </div>
 
       <div class="pt-3 border-t border-slate-100 space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Posisi / Divisi Magang</label>
-          <input type="text" name="posisi_magang" value="{{ $pengajuanAktif?->posisi_magang ?? '' }}" placeholder="Software Engineer Intern" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Periode Magang <span class="text-rose-500">*</span></label>
+            <select name="periode_magang" required class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-white">
+              <option value="">-- Pilih Periode --</option>
+              @foreach(\App\Models\PengajuanMagang::PERIODE_LIST as $periodeOpt)
+                <option value="{{ $periodeOpt }}" {{ ($pengajuanAktif?->periode_magang ?? \App\Models\PengajuanMagang::DEFAULT_PERIODE) === $periodeOpt ? 'selected' : '' }}>
+                  {{ $periodeOpt }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Posisi / Divisi Magang <span class="text-rose-500">*</span></label>
+            <input type="text" name="posisi_magang" required value="{{ $pengajuanAktif?->posisi_magang ?? '' }}" placeholder="Software Engineer Intern" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
-            <input type="date" name="tanggal_mulai" value="{{ $pengajuanAktif?->tanggal_mulai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
+            <input type="date" name="tanggal_mulai" required value="{{ $pengajuanAktif?->tanggal_mulai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai</label>
-            <input type="date" name="tanggal_selesai" value="{{ $pengajuanAktif?->tanggal_selesai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai <span class="text-rose-500">*</span></label>
+            <input type="date" name="tanggal_selesai" required value="{{ $pengajuanAktif?->tanggal_selesai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5">
           </div>
         </div>
 
@@ -1049,7 +1100,7 @@
     const secBaru = document.getElementById('section-industri-baru');
     const secTerdaftar = document.getElementById('section-industri-terdaftar');
     const selectIndustri = document.getElementById('select-industri-id');
-    const inputNamaPerusahaan = document.getElementById('input-nama-perusahaan');
+    const baruFields = document.querySelectorAll('.industri-baru-field');
 
     if (mode === 'terdaftar') {
       tabTerdaftar.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all bg-[#0056B3] text-white shadow-sm';
@@ -1058,8 +1109,10 @@
       secBaru.classList.add('hidden');
       selectIndustri.disabled = false;
       selectIndustri.required = true;
-      inputNamaPerusahaan.disabled = true;
-      inputNamaPerusahaan.required = false;
+      baruFields.forEach(field => {
+        field.disabled = true;
+        field.required = false;
+      });
     } else {
       tabBaru.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all bg-[#0056B3] text-white shadow-sm';
       tabTerdaftar.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
@@ -1067,8 +1120,10 @@
       secTerdaftar.classList.add('hidden');
       selectIndustri.disabled = true;
       selectIndustri.required = false;
-      inputNamaPerusahaan.disabled = false;
-      inputNamaPerusahaan.required = true;
+      baruFields.forEach(field => {
+        field.disabled = false;
+        field.required = true;
+      });
     }
   }
 </script>

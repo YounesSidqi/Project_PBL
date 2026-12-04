@@ -231,8 +231,8 @@
         <input type="hidden" name="status" id="review-status-input" value="approved">
 
         <div>
-          <label for="review-feedback" class="block text-xs font-bold text-slate-700 mb-1">Catatan Dosen:</label>
-          <textarea id="review-feedback" name="feedback" rows="3" placeholder="Tuliskan catatan arahan atau revisi..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+          <label for="review-feedback" class="block text-xs font-bold text-slate-700 mb-1">Catatan Dosen <span class="text-rose-500">*</span></label>
+          <textarea id="review-feedback" name="feedback" rows="3" required placeholder="Tuliskan catatan arahan atau revisi..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -271,8 +271,8 @@
   function submitDosenReview(status) {
     const feedbackInput = document.getElementById('review-feedback');
     const feedback = feedbackInput.value.trim();
-    if (status === 'revision' && (!feedback || feedback.length < 5)) {
-      alert('Harap tuliskan catatan revisi (minimal 5 karakter).');
+    if (!feedback || feedback.length < 3) {
+      alert('Harap tuliskan catatan dosen terlebih dahulu (minimal 3 karakter).');
       feedbackInput.focus();
       return;
     }

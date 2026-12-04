@@ -209,9 +209,9 @@
     <!-- C. Catatan Industri -->
     <div>
       <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-        C. Catatan &amp; Rekomendasi Industri
+        C. Catatan &amp; Rekomendasi Industri <span class="text-rose-500">*</span>
       </label>
-      <textarea name="saran_industri" rows="3" {{ $isLockedF5 ? 'disabled readonly' : '' }} placeholder="Tuliskan evaluasi atau rekomendasi untuk mahasiswa..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#02796B]/20 focus:border-[#02796B]">{{ old('saran_industri', $evaluasiF5?->saran_industri) }}</textarea>
+      <textarea name="saran_industri" rows="3" required {{ $isLockedF5 ? 'disabled readonly' : '' }} placeholder="Tuliskan evaluasi atau rekomendasi untuk mahasiswa..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#02796B]/20 focus:border-[#02796B]">{{ old('saran_industri', $evaluasiF5?->saran_industri) }}</textarea>
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">

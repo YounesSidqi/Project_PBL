@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ArsipNilaiMagang;
 use App\Models\BimbinganF4;
 use App\Models\EvaluasiF6;
 use App\Models\Industri;
@@ -27,18 +28,31 @@ class PenilaianController extends Controller
             ->latest()
             ->first();
 
-        // TAHAP 1: Pengajuan Surat Pengantar PKL (Data Diri, Tujuan Perusahaan & Rencana Periode PKL)
+        // TAHAP 1: Pengajuan Surat Pengantar PKL (Data Diri, Periode Magang, Tujuan Perusahaan & Rencana Periode PKL)
         if ($request->input('tahap') === 'surat_pengantar') {
             $request->validate([
                 'name' => 'required|string|max:255',
                 'identifier' => 'required|string|max:50|unique:users,identifier,'.$student->id,
                 'prodi' => 'required|string|max:100',
-                'phone' => 'nullable|string|max:25',
-                'nama_perusahaan' => 'nullable|string|max:255',
-                'alamat_perusahaan' => 'nullable|string|max:1000',
-                'posisi_magang' => 'nullable|string|max:150',
-                'tanggal_mulai' => 'nullable|date',
-                'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+                'kelas' => 'required|string|max:30',
+                'angkatan' => 'required|string|max:10',
+                'phone' => 'required|string|max:25',
+                'periode_magang' => 'required|string|max:50',
+                'nama_perusahaan' => 'required|string|max:255',
+                'alamat_perusahaan' => 'required|string|max:1000',
+                'posisi_magang' => 'required|string|max:150',
+                'tanggal_mulai' => 'required|date',
+                'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            ], [
+                'kelas.required' => 'Kelas wajib diisi (contoh: TI-6A).',
+                'angkatan.required' => 'Angkatan wajib diisi (contoh: 2023).',
+                'phone.required' => 'Nomor HP / WhatsApp wajib diisi.',
+                'periode_magang.required' => 'Periode magang wajib dipilih.',
+                'nama_perusahaan.required' => 'Nama perusahaan tujuan wajib diisi.',
+                'alamat_perusahaan.required' => 'Alamat perusahaan tujuan wajib diisi.',
+                'posisi_magang.required' => 'Posisi / bidang PKL wajib diisi.',
+                'tanggal_mulai.required' => 'Rencana tanggal mulai wajib diisi.',
+                'tanggal_selesai.required' => 'Rencana tanggal selesai wajib diisi.',
             ]);
 
             if ($existingPengajuan && ! in_array($existingPengajuan->status_surat_pengantar, ['draft', 'ditolak'], true)) {
@@ -50,25 +64,20 @@ class PenilaianController extends Controller
                 'name' => trim((string) $request->name),
                 'identifier' => trim((string) $request->identifier),
                 'prodi' => $request->prodi,
-                'phone' => $request->phone ?: $student->phone,
+                'kelas' => strtoupper(trim((string) $request->kelas)),
+                'angkatan' => trim((string) $request->angkatan),
+                'phone' => trim((string) $request->phone),
             ]);
-
-            $namaPerusahaanSurat = $request->filled('nama_perusahaan')
-                ? trim((string) $request->nama_perusahaan)
-                : ($existingPengajuan?->nama_perusahaan_surat);
-
-            $alamatPerusahaanSurat = $request->filled('alamat_perusahaan')
-                ? trim((string) $request->alamat_perusahaan)
-                : ($request->filled('alamat') ? trim((string) $request->alamat) : $existingPengajuan?->alamat_perusahaan_surat);
 
             PengajuanMagang::updateOrCreate(
                 ['mahasiswa_id' => $student->id],
                 [
-                    'nama_perusahaan_surat' => $namaPerusahaanSurat,
-                    'alamat_perusahaan_surat' => $alamatPerusahaanSurat,
-                    'posisi_magang' => $request->posisi_magang ?: ($existingPengajuan?->posisi_magang ?: 'Software Engineer Intern'),
-                    'tanggal_mulai' => $request->tanggal_mulai ?: $existingPengajuan?->tanggal_mulai,
-                    'tanggal_selesai' => $request->tanggal_selesai ?: $existingPengajuan?->tanggal_selesai,
+                    'nama_perusahaan_surat' => trim((string) $request->nama_perusahaan),
+                    'alamat_perusahaan_surat' => trim((string) $request->alamat_perusahaan),
+                    'posisi_magang' => trim((string) $request->posisi_magang),
+                    'periode_magang' => trim((string) $request->periode_magang),
+                    'tanggal_mulai' => $request->tanggal_mulai,
+                    'tanggal_selesai' => $request->tanggal_selesai,
                     'status_surat_pengantar' => 'pending',
                     'catatan_penolakan' => null,
                     'dosen_id' => $student->dosen_id ?: $existingPengajuan?->dosen_id,
@@ -80,25 +89,6 @@ class PenilaianController extends Controller
         }
 
         // TAHAP 2: Pengajuan Perusahaan / Tempat Pelaksanaan PKL
-        $request->validate([
-            'industri_id' => 'nullable|exists:industris,id',
-            'nama_perusahaan' => 'required_without:industri_id|nullable|string|max:255',
-            'bidang_usaha' => 'nullable|string|max:150',
-            'alamat' => 'nullable|string|max:500',
-            'kota' => 'nullable|string|max:100',
-            'kontak_person' => 'nullable|string|max:150',
-            'email_pj' => 'nullable|email|max:150',
-            'telepon' => 'nullable|string|max:50',
-            'posisi_magang' => 'nullable|string|max:150',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
-            'file_surat_keterangan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-        ], [
-            'nama_perusahaan.required_without' => 'Nama perusahaan wajib diisi jika tidak memilih mitra industri terdaftar.',
-            'file_surat_keterangan.mimes' => 'Bukti diterima (Surat Keterangan Industri) harus berformat PDF, JPG, JPEG, atau PNG.',
-            'file_surat_keterangan.max' => 'Ukuran file Bukti Diterima maksimal 5MB.',
-        ]);
-
         // Proteksi Anti-Spam: Mahasiswa tidak dapat mengirim ulang form jika sedang pending verifikasi Admin atau sudah disahkan
         if ($existingPengajuan) {
             $industriStatus = $existingPengajuan->status_verifikasi_efektif;
@@ -113,6 +103,41 @@ class PenilaianController extends Controller
                     ->with('error', 'Proteksi Anti-Spam: Usulan perusahaan Anda sedang dalam antrean verifikasi Admin Jurusan (atau telah disahkan). Anda tidak dapat mengirim pengajuan baru kecuali ditolak atau di-reset ke Draft oleh Admin.');
             }
         }
+
+        $buktiRules = $existingPengajuan?->file_surat_keterangan
+            ? 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120'
+            : 'required|file|mimes:pdf,jpg,jpeg,png|max:5120';
+
+        $request->validate([
+            'industri_id' => 'nullable|exists:industris,id',
+            'nama_perusahaan' => 'required_without:industri_id|nullable|string|max:255',
+            'bidang_usaha' => 'required_without:industri_id|nullable|string|max:150',
+            'alamat' => 'required_without:industri_id|nullable|string|max:500',
+            'kota' => 'required_without:industri_id|nullable|string|max:100',
+            'kontak_person' => 'required_without:industri_id|nullable|string|max:150',
+            'email_pj' => 'required_without:industri_id|nullable|email|max:150',
+            'telepon' => 'required_without:industri_id|nullable|string|max:50',
+            'periode_magang' => 'required|string|max:50',
+            'posisi_magang' => 'required|string|max:150',
+            'tanggal_mulai' => 'required|date',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'file_surat_keterangan' => $buktiRules,
+        ], [
+            'nama_perusahaan.required_without' => 'Nama perusahaan wajib diisi jika tidak memilih mitra industri terdaftar.',
+            'bidang_usaha.required_without' => 'Bidang usaha perusahaan wajib diisi.',
+            'alamat.required_without' => 'Alamat lengkap perusahaan wajib diisi.',
+            'kota.required_without' => 'Kota perusahaan wajib diisi.',
+            'kontak_person.required_without' => 'Nama PIC / HRD perusahaan wajib diisi.',
+            'email_pj.required_without' => 'Email resmi PIC perusahaan wajib diisi.',
+            'telepon.required_without' => 'Nomor telepon perusahaan wajib diisi.',
+            'periode_magang.required' => 'Periode magang wajib dipilih.',
+            'posisi_magang.required' => 'Posisi / divisi magang wajib diisi.',
+            'tanggal_mulai.required' => 'Tanggal mulai magang wajib diisi.',
+            'tanggal_selesai.required' => 'Tanggal selesai magang wajib diisi.',
+            'file_surat_keterangan.required' => 'Bukti Diterima / Surat Keterangan Industri wajib diunggah.',
+            'file_surat_keterangan.mimes' => 'Bukti diterima (Surat Keterangan Industri) harus berformat PDF, JPG, JPEG, atau PNG.',
+            'file_surat_keterangan.max' => 'Ukuran file Bukti Diterima maksimal 5MB.',
+        ]);
 
         $oldPendingIndustri = ($existingPengajuan && $existingPengajuan->industri && $existingPengajuan->industri->status_verifikasi !== 'acc' && ! $existingPengajuan->industri->user_id)
             ? $existingPengajuan->industri
@@ -181,9 +206,10 @@ class PenilaianController extends Controller
             ['mahasiswa_id' => $student->id],
             [
                 'industri_id' => $industri->id,
-                'posisi_magang' => $request->posisi_magang ?: ($existingPengajuan?->posisi_magang ?: 'Software Engineer Intern'),
-                'tanggal_mulai' => $request->tanggal_mulai ?: $existingPengajuan?->tanggal_mulai,
-                'tanggal_selesai' => $request->tanggal_selesai ?: $existingPengajuan?->tanggal_selesai,
+                'posisi_magang' => trim((string) $request->posisi_magang),
+                'periode_magang' => trim((string) $request->periode_magang),
+                'tanggal_mulai' => $request->tanggal_mulai,
+                'tanggal_selesai' => $request->tanggal_selesai,
                 'status_surat_pengantar' => $newSuratStatus,
                 'status_penempatan' => 'pending',
                 'file_surat_keterangan' => $fileSuratKeteranganPath,
@@ -223,7 +249,7 @@ class PenilaianController extends Controller
             'skor_justifikasi' => 'required|numeric|min:5|max:10',
             'skor_rutinitas_bimbingan' => 'required|numeric|min:5|max:15',
             'skor_progres' => 'required|numeric|min:5|max:15',
-            'catatan_dosen' => 'nullable|string|max:2000',
+            'catatan_dosen' => 'required|string|max:2000',
         ];
 
         $validated = $request->validate($rules);
@@ -284,7 +310,7 @@ class PenilaianController extends Controller
      */
     public function kalkulasiFuzzy(Request $request, PengajuanMagang $pengajuan, FuzzyScoringService $fuzzyService)
     {
-        $pengajuan->load(['evaluasiF5', 'evaluasiF6', 'mahasiswa']);
+        $pengajuan->load(['evaluasiF5', 'evaluasiF6', 'mahasiswa', 'dosen', 'industri']);
 
         // 1. Validasi syarat minimal 8 sesi bimbingan F4 yang sudah selesai
         $totalBimbingan = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)
@@ -309,15 +335,81 @@ class PenilaianController extends Controller
 
         // Eksekusi engine Python Fuzzy Logic (Metode Fuzzy Sugeno Orde-1 berbasis KUK)
         $result = $fuzzyService->calculate($pengajuan->evaluasiF5, $pengajuan->evaluasiF6);
+        $now = now();
 
         $pengajuan->update([
             'nilai_akhir_fuzzy' => $result['display'], // e.g. "86.6/100"
             'fuzzy_score_num' => $result['score_num'],
             'fuzzy_percentage' => $result['percentage'],
-            'updated_at' => now(),
+            'grade_akhir' => $result['grade'],
+            'updated_at' => $now,
         ]);
 
+        // Simpan arsip historis nilai magang secara permanen untuk rekap & evaluasi angkatan berikutnya
+        $f5 = $pengajuan->evaluasiF5;
+        $f6 = $pengajuan->evaluasiF6;
+        $mahasiswa = $pengajuan->mahasiswa;
+
+        $f5Softskill = round(
+            $f5->skor_komunikasi + $f5->skor_berpikir_kritis + $f5->skor_kerjasama + $f5->skor_inisiatif + $f5->skor_literasi,
+            1
+        );
+        $f5Hardskill = round(
+            $f5->skor_deskripsi_produk + $f5->skor_spesifikasi + $f5->skor_desain + $f5->skor_implementasi + $f5->skor_pengujian,
+            1
+        );
+        $f6Pelaporan = round(
+            $f6->skor_kesesuaian_judul + $f6->skor_tata_bahasa + $f6->skor_format_laporan,
+            1
+        );
+        $f6Presentasi = round(
+            $f6->skor_pengetahuan + $f6->skor_tanya_jawab + $f6->skor_etika + $f6->skor_justifikasi,
+            1
+        );
+        $f6Bimbingan = round(
+            $f6->skor_rutinitas_bimbingan + $f6->skor_progres,
+            1
+        );
+
+        $periodeMagang = $pengajuan->periode_magang ?: PengajuanMagang::DEFAULT_PERIODE;
+
+        ArsipNilaiMagang::updateOrCreate(
+            [
+                'pengajuan_magang_id' => $pengajuan->id,
+                'periode_magang' => $periodeMagang,
+            ],
+            [
+                'mahasiswa_id' => $pengajuan->mahasiswa_id,
+                'dosen_id' => $pengajuan->dosen_id ?? $mahasiswa?->dosen_id,
+                'industri_id' => $pengajuan->industri_id,
+                'nim' => $mahasiswa?->identifier ?? '-',
+                'nama_mahasiswa' => $mahasiswa?->name ?? 'Mahasiswa',
+                'jurusan' => $mahasiswa?->effective_jurusan ?? 'TI',
+                'prodi' => $mahasiswa?->prodi ?? 'Teknik Informatika (D4)',
+                'kelas' => $mahasiswa?->kelas ?: (($mahasiswa?->effective_jurusan ?? 'TI').'-6A'),
+                'angkatan' => $mahasiswa?->angkatan ?: '2023',
+                'nama_perusahaan' => $pengajuan->nama_perusahaan ?? '-',
+                'nama_dosen' => $pengajuan->dosen?->name ?? $mahasiswa?->dosen?->name ?? '-',
+                'skor_f5_softskill' => $f5Softskill,
+                'skor_f5_hardskill' => $f5Hardskill,
+                'total_f5' => $f5->rata_rata_f5,
+                'rincian_f5' => $fuzzyService->buildF5Payload($f5),
+                'skor_f6_pelaporan' => $f6Pelaporan,
+                'skor_f6_presentasi' => $f6Presentasi,
+                'skor_f6_bimbingan' => $f6Bimbingan,
+                'total_f6' => $f6->rata_rata_f6,
+                'rincian_f6' => $fuzzyService->buildF6Payload($f6),
+                'nilai_akhir_fuzzy' => $result['display'],
+                'fuzzy_score_num' => $result['score_num'],
+                'fuzzy_percentage' => $result['percentage'],
+                'grade_akhir' => $result['grade'],
+                'jumlah_bimbingan_selesai' => $totalBimbingan,
+                'metode_perhitungan' => $result['method'] ?? 'Fuzzy Sugeno Orde-1',
+                'diarsipkan_pada' => $now,
+            ]
+        );
+
         return redirect()->back()
-            ->with('success', "Kalkulasi Nilai Berbasis Python Fuzzy Sugeno berhasil dieksekusi! Output Skor Akhir: {$result['display']} (Persentase: {$result['percentage']}%). Nilai telah ditransmisikan ke portal mahasiswa.");
+            ->with('success', "Kalkulasi Nilai Berbasis Python Fuzzy Sugeno berhasil dieksekusi! Output Skor Akhir: {$result['display']} — Grade: {$result['grade']} (Persentase: {$result['percentage']}%). Nilai telah ditransmisikan ke portal mahasiswa dan diarsipkan ke Rekap Nilai.");
     }
 }

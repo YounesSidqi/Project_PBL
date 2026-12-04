@@ -24,7 +24,7 @@ class FuzzyScoringService
      *
      * @param  EvaluasiF5|array<string, mixed>|float  $f5Input
      * @param  EvaluasiF6|array<string, mixed>|float  $f6Input
-     * @return array{score_num: float, max_score: int, display: string, percentage: float, total_f5: float, total_f6: float, bobot_f5: int, bobot_f6: int, method: string, status: string}
+     * @return array{score_num: float, max_score: int, display: string, percentage: float, grade: string, total_f5: float, total_f6: float, bobot_f5: int, bobot_f6: int, method: string, status: string}
      */
     public function calculate(EvaluasiF5|array|float $f5Input, EvaluasiF6|array|float $f6Input): array
     {
@@ -53,6 +53,7 @@ class FuzzyScoringService
                     'max_score' => (int) ($output['max_score'] ?? 100),
                     'display' => (string) ($output['display'] ?? number_format($scoreNum, 1, '.', '').'/100'),
                     'percentage' => (float) ($output['percentage'] ?? $scoreNum),
+                    'grade' => (string) ($output['grade'] ?? self::resolveGrade($scoreNum)),
                     'total_f5' => (float) ($output['total_f5'] ?? 0.0),
                     'total_f6' => (float) ($output['total_f6'] ?? 0.0),
                     'bobot_f5' => (int) ($output['bobot_f5'] ?? 40),
@@ -175,11 +176,48 @@ class FuzzyScoringService
     }
 
     /**
+     * Konversi nilai akhir skala 0-100 ke huruf mutu (Grade):
+     * 81 - 100 = A, 76 - 80.9 = A-, 72 - 75.9 = B+, 68 - 71.9 = B,
+     * 64 - 67.9 = B-, 60 - 63.9 = C+, 56 - 59.9 = C, 41 - 55.9 = D, 01 - 40.9 = E.
+     */
+    public static function resolveGrade(float $score): string
+    {
+        $rounded = round($score, 1);
+
+        if ($rounded >= 81.0) {
+            return 'A';
+        }
+        if ($rounded >= 76.0) {
+            return 'A-';
+        }
+        if ($rounded >= 72.0) {
+            return 'B+';
+        }
+        if ($rounded >= 68.0) {
+            return 'B';
+        }
+        if ($rounded >= 64.0) {
+            return 'B-';
+        }
+        if ($rounded >= 60.0) {
+            return 'C+';
+        }
+        if ($rounded >= 56.0) {
+            return 'C';
+        }
+        if ($rounded >= 41.0) {
+            return 'D';
+        }
+
+        return 'E';
+    }
+
+    /**
      * Fallback kalkulasi Fuzzy Sugeno Orde-1 per kategori di PHP jika Python process gagal.
      *
      * @param  array{softskill: array<string, float>, hardskill: array<string, float>}  $f5Payload
      * @param  array{pelaporan: array<string, float>, presentasi: array<string, float>, bimbingan: array<string, float>}  $f6Payload
-     * @return array{score_num: float, max_score: int, display: string, percentage: float, total_f5: float, total_f6: float, bobot_f5: int, bobot_f6: int, method: string, status: string}
+     * @return array{score_num: float, max_score: int, display: string, percentage: float, grade: string, total_f5: float, total_f6: float, bobot_f5: int, bobot_f6: int, method: string, status: string}
      */
     protected function fallbackSugeno(array $f5Payload, array $f6Payload): array
     {
@@ -200,6 +238,7 @@ class FuzzyScoringService
             'max_score' => 100,
             'display' => $display,
             'percentage' => $finalScore,
+            'grade' => self::resolveGrade($finalScore),
             'total_f5' => $totalF5,
             'total_f6' => $totalF6,
             'bobot_f5' => 40,

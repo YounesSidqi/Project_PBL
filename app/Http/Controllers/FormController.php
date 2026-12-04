@@ -96,7 +96,6 @@ class FormController extends Controller
         $pendingCount = $bimbingans->where('status', BimbinganF4::STATUS_PENDING)->count();
         $berjalanCount = $bimbingans->where('status', BimbinganF4::STATUS_BERJALAN)->count();
         $revisiCount = $bimbingans->where('status', BimbinganF4::STATUS_REVISI)->count();
-        $jamSlots = BimbinganF4::JAM_SLOTS;
 
         return view('form.f4-mahasiswa', compact(
             'pengajuan',
@@ -106,8 +105,7 @@ class FormController extends Controller
             'pengajuanCount',
             'pendingCount',
             'berjalanCount',
-            'revisiCount',
-            'jamSlots'
+            'revisiCount'
         ));
     }
 
@@ -135,7 +133,6 @@ class FormController extends Controller
         $pendingCount = $bimbingans->where('status', BimbinganF4::STATUS_PENDING)->count();
         $berjalanCount = $bimbingans->where('status', BimbinganF4::STATUS_BERJALAN)->count();
         $revisiCount = $bimbingans->where('status', BimbinganF4::STATUS_REVISI)->count();
-        $jamSlots = BimbinganF4::JAM_SLOTS;
 
         return view('form.f4-dosen', compact(
             'students',
@@ -145,8 +142,7 @@ class FormController extends Controller
             'pengajuanCount',
             'pendingCount',
             'berjalanCount',
-            'revisiCount',
-            'jamSlots'
+            'revisiCount'
         ));
     }
 

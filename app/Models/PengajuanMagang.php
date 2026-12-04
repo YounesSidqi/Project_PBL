@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FuzzyScoringService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,22 @@ class PengajuanMagang extends Model
 
     protected $table = 'pengajuan_magangs';
 
+    /**
+     * Daftar pilihan standar Periode Magang / Tahun Akademik.
+     *
+     * @var array<int, string>
+     */
+    public const PERIODE_LIST = [
+        '2024/2025 Ganjil',
+        '2024/2025 Genap',
+        '2025/2026 Ganjil',
+        '2025/2026 Genap',
+        '2026/2027 Ganjil',
+        '2026/2027 Genap',
+    ];
+
+    public const DEFAULT_PERIODE = '2025/2026 Genap';
+
     protected $fillable = [
         'mahasiswa_id',
         'industri_id',
@@ -20,6 +37,7 @@ class PengajuanMagang extends Model
         'alamat_perusahaan_surat',
         'judul_magang',
         'posisi_magang',
+        'periode_magang',
         'tanggal_mulai',
         'tanggal_selesai',
         'status_surat_pengantar',
@@ -31,6 +49,7 @@ class PengajuanMagang extends Model
         'nilai_akhir_fuzzy',
         'fuzzy_score_num',
         'fuzzy_percentage',
+        'grade_akhir',
         'catatan_penolakan',
     ];
 
@@ -84,6 +103,11 @@ class PengajuanMagang extends Model
         return $this->hasOne(EvaluasiF6::class, 'pengajuan_magang_id');
     }
 
+    public function arsipNilai()
+    {
+        return $this->hasOne(ArsipNilaiMagang::class, 'pengajuan_magang_id');
+    }
+
     public function getNamaPerusahaanAttribute(): ?string
     {
         return $this->industri?->nama_perusahaan ?? $this->nama_perusahaan_surat;
@@ -118,6 +142,24 @@ class PengajuanMagang extends Model
     public function getMentorIndustriAttribute(): ?string
     {
         return $this->industri?->kontak_person;
+    }
+
+    /**
+     * Huruf mutu (Grade) berdasarkan nilai akhir PKL.
+     */
+    public function getGradeAttribute(): ?string
+    {
+        if (! empty($this->grade_akhir)) {
+            return $this->grade_akhir;
+        }
+
+        $score = $this->fuzzy_percentage ?? $this->fuzzy_score_num;
+
+        if ($score === null) {
+            return null;
+        }
+
+        return FuzzyScoringService::resolveGrade((float) $score);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Http\Controllers\IndustriController;
 use App\Http\Controllers\KpsController;
 use App\Http\Controllers\LogbookController;
 use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\RekapNilaiController;
 use App\Models\F1Application;
 use App\Models\Industri;
 use App\Models\Logbook;
@@ -232,11 +233,17 @@ Route::middleware('auth')->group(function () {
     // Form F4 Sesi Bimbingan
     Route::post('/pengajuan/{pengajuan}/bimbingan-f4', [BimbinganF4Controller::class, 'store'])->name('bimbingan_f4.store');
     Route::put('/bimbingan-f4/{bimbingan}', [BimbinganF4Controller::class, 'update'])->name('bimbingan_f4.update');
+    Route::get('/bimbingan-f4/{bimbingan}/foto', [BimbinganF4Controller::class, 'fotoPertemuan'])->name('bimbingan_f4.foto');
     Route::post('/bimbingan-f4/{bimbingan}/approve', [BimbinganF4Controller::class, 'approve'])->name('bimbingan_f4.approve');
     Route::post('/bimbingan-f4/{bimbingan}/mulai', [BimbinganF4Controller::class, 'mulai'])->name('bimbingan_f4.mulai');
     Route::post('/bimbingan-f4/{bimbingan}/selesai', [BimbinganF4Controller::class, 'selesai'])->name('bimbingan_f4.selesai');
     Route::post('/bimbingan-f4/{bimbingan}/revisi-jadwal', [BimbinganF4Controller::class, 'revisiJadwal'])->name('bimbingan_f4.revisi_jadwal');
     Route::delete('/bimbingan-f4/{bimbingan}', [BimbinganF4Controller::class, 'destroy'])->name('bimbingan_f4.destroy');
+
+    // Arsip & Rekap Nilai Magang (Per Kelas & Per Mahasiswa — Admin, KPS, Dosen)
+    Route::get('/rekap-nilai', [RekapNilaiController::class, 'index'])->name('rekap.nilai.index');
+    Route::get('/rekap-nilai/export-csv', [RekapNilaiController::class, 'exportCsv'])->name('rekap.nilai.export_csv');
+    Route::get('/rekap-nilai/cetak', [RekapNilaiController::class, 'cetak'])->name('rekap.nilai.cetak');
 
     // Permintaan Surat Pengantar (Mahasiswa)
     Route::post('/mahasiswa/request-surat-pengantar', [PenilaianController::class, 'requestSuratPengantar'])->name('mahasiswa.request-surat');

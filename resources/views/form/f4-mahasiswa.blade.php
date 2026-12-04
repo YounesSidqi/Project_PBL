@@ -1,6 +1,6 @@
 @extends('layouts.app', [
   'title' => 'Form F4: Bimbingan Dosen - SIM-PKL',
-  'pageTitle' => 'Form F4: Bimbingan Dosen',
+  'pageTitle' => 'Bimbingan Dosen Pembimbing (Form F4)',
   'breadcrumbParent' => 'Mahasiswa',
   'activePage' => 'f4'
 ])
@@ -10,7 +10,7 @@
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
     <h2 class="text-xl font-bold font-heading text-slate-900">Form F4: Buku Bimbingan Dosen</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Ajukan jadwal konsultasi dan pantau status bimbingan (Pengajuan → Pending → Berjalan → Selesai).</p>
+    <p class="text-xs text-slate-500 mt-0.5">Ajukan tanggal bimbingan, lengkapi catatan &amp; foto dokumentasi pertemuan (Pengajuan → Pending → Berjalan → Selesai).</p>
   </div>
 
   @if($pengajuan)
@@ -50,7 +50,7 @@
       <span class="material-symbols-outlined text-amber-600 text-[20px] mt-0.5 shrink-0">edit_calendar</span>
       <div>
         <h3 class="text-xs sm:text-sm font-bold">Ada {{ $revisiCount }} Jadwal Bimbingan yang Perlu Direvisi</h3>
-        <p class="text-xs text-amber-800 mt-0.5">Dosen pembimbing meminta penyesuaian tanggal/jam bimbingan. Silakan baca catatan ketersediaan waktu dari dosen lalu ubah jadwal di bawah ini.</p>
+        <p class="text-xs text-amber-800 mt-0.5">Dosen pembimbing meminta penyesuaian tanggal pertemuan bimbingan. Silakan baca catatan dari dosen lalu ubah jadwal di bawah ini.</p>
       </div>
     </div>
   </div>
@@ -112,7 +112,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
     <div>
       <h3 class="text-sm font-bold font-heading text-slate-800">Riwayat &amp; Pengajuan Bimbingan</h3>
-      <p class="text-[11px] text-slate-500 mt-0.5">Slot jam bimbingan: 09:00 - 10:00, 10:00 - 11:00, 13:00 - 14:00, dan 15:00 - 16:00 WIB.</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Setiap pertemuan wajib menyertakan tanggal pertemuan, catatan pertemuan, progres laporan, dan foto dokumentasi.</p>
     </div>
     <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg self-start sm:self-auto">
       {{ $totalSessions }} Selesai / {{ $bimbingans->count() }} Total
@@ -129,7 +129,7 @@
     <div class="text-center py-10 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
       <span class="material-symbols-outlined text-3xl text-slate-300 mb-1.5 block">history_edu</span>
       <h4 class="text-sm font-bold text-slate-700">Belum Ada Pengajuan atau Catatan Bimbingan</h4>
-      <p class="text-xs text-slate-500 mt-0.5">Klik tombol "Ajukan Bimbingan" di atas untuk memilih tanggal dan jam konsultasi dengan dosen pembimbing.</p>
+      <p class="text-xs text-slate-500 mt-0.5">Klik tombol "Ajukan Bimbingan" di atas untuk mengisi tanggal pertemuan, catatan, dan foto dokumentasi.</p>
     </div>
   @else
     <div class="space-y-3">
@@ -139,7 +139,6 @@
           $isBerjalan = $sesi->status === 'berjalan';
           $isPending = $sesi->status === 'pending';
           $isRevisi = $sesi->status === 'revisi';
-          $isPengajuan = $sesi->status === 'pengajuan';
           $canEdit = $sesi->isEditableByMahasiswa();
 
           $stepIndex = match (true) {
@@ -209,12 +208,6 @@
                     <span class="material-symbols-outlined text-[14px] text-slate-400">calendar_today</span>
                     {{ \Carbon\Carbon::parse($sesi->tanggal_bimbingan)->translatedFormat('d M Y') }}
                   </span>
-                  @if($sesi->jam_bimbingan)
-                    <span class="inline-flex items-center gap-1 font-mono font-semibold text-[#0056B3] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
-                      <span class="material-symbols-outlined text-[14px]">schedule</span>
-                      {{ $sesi->jam_bimbingan }} WIB
-                    </span>
-                  @endif
                 </div>
               </div>
 
@@ -226,14 +219,16 @@
                     data-action="{{ route('bimbingan_f4.update', $sesi->id) }}"
                     data-sesi="{{ $sesi->sesi_ke }}"
                     data-tanggal="{{ \Carbon\Carbon::parse($sesi->tanggal_bimbingan)->format('Y-m-d') }}"
-                    data-jam="{{ $sesi->jam_bimbingan ?? '' }}"
                     data-materi="{{ $sesi->materi_bimbingan }}"
+                    data-catatan-pertemuan="{{ $sesi->catatan_pertemuan ?? '' }}"
                     data-progres="{{ $sesi->progres_laporan ?? '' }}"
+                    data-has-foto="{{ $sesi->foto_pertemuan ? '1' : '0' }}"
+                    data-foto-url="{{ $sesi->foto_pertemuan ? route('bimbingan_f4.foto', $sesi->id) : '' }}"
                     data-catatan-revisi="{{ $sesi->catatan_revisi_jadwal ?? '' }}"
                     class="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors {{ $isRevisi ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200' }}"
                   >
                     <span class="material-symbols-outlined text-[14px]">edit_calendar</span>
-                    <span>{{ $isRevisi ? 'Revisi Tanggal & Jam' : 'Ubah Jadwal' }}</span>
+                    <span>{{ $isRevisi ? 'Revisi Tanggal & Data' : 'Ubah Pengajuan' }}</span>
                   </button>
 
                   <form method="POST" action="{{ route('bimbingan_f4.destroy', $sesi->id) }}" onsubmit="return confirm('Batalkan pengajuan bimbingan sesi ke-{{ $sesi->sesi_ke }}?');">
@@ -291,6 +286,31 @@
               </div>
             @endif
 
+            @if($sesi->catatan_pertemuan)
+              <div class="text-xs text-slate-700 bg-white px-3 py-2.5 rounded-lg border border-slate-200/70 space-y-1">
+                <span class="font-bold text-slate-800 block">Catatan Pertemuan:</span>
+                <p class="whitespace-pre-line leading-relaxed text-slate-600">{{ $sesi->catatan_pertemuan }}</p>
+              </div>
+            @endif
+
+            @if($sesi->foto_pertemuan)
+              <div class="bg-white p-3 rounded-xl border border-slate-200/70 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-[#0056B3]">photo_camera</span>
+                    <span>Foto Dokumentasi Pertemuan</span>
+                  </span>
+                  <a href="{{ route('bimbingan_f4.foto', $sesi->id) }}" target="_blank" class="text-[11px] font-bold text-[#0056B3] hover:underline inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                    <span>Lihat Ukuran Penuh</span>
+                  </a>
+                </div>
+                <a href="{{ route('bimbingan_f4.foto', $sesi->id) }}" target="_blank" class="block w-full max-w-xs overflow-hidden rounded-lg border border-slate-200 hover:opacity-95 transition-opacity">
+                  <img src="{{ route('bimbingan_f4.foto', $sesi->id) }}" alt="Dokumentasi Bimbingan Sesi #{{ $sesi->sesi_ke }}" class="w-full h-40 object-cover">
+                </a>
+              </div>
+            @endif
+
             @if($sesi->progres_laporan)
               <p class="text-xs text-slate-600 bg-white px-3 py-2 rounded-lg border border-slate-200/60">
                 <span class="font-semibold text-slate-700">Progres:</span> {{ $sesi->progres_laporan }}
@@ -312,10 +332,10 @@
 <!-- Modal Ajukan Bimbingan (Mahasiswa) -->
 @if($pengajuan && $dosenPembimbing)
   <div id="modalAjukanBimbinganF4" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 animate-scale-up">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-100 animate-scale-up max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-sm font-bold text-slate-800">Ajukan Jadwal Bimbingan (Form F4)</h3>
+          <h3 class="text-sm font-bold text-slate-800">Ajukan Bimbingan Dosen (Form F4)</h3>
           <p class="text-[11px] text-slate-500 mt-0.5">Kepada: {{ $dosenPembimbing->name }}</p>
         </div>
         <button type="button" onclick="closeCreateBimbinganModal()" class="text-slate-400 hover:text-slate-600">
@@ -323,25 +343,11 @@
         </button>
       </div>
 
-      <form method="POST" action="{{ route('bimbingan_f4.store', $pengajuan->id) }}" class="space-y-4 mt-4">
+      <form method="POST" action="{{ route('bimbingan_f4.store', $pengajuan->id) }}" enctype="multipart/form-data" class="space-y-3.5 mt-4">
         @csrf
         <div>
-          <label for="create_tanggal_bimbingan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Bimbingan <span class="text-rose-500">*</span></label>
+          <label for="create_tanggal_bimbingan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pertemuan <span class="text-rose-500">*</span></label>
           <input id="create_tanggal_bimbingan" type="date" name="tanggal_bimbingan" value="{{ old('tanggal_bimbingan', date('Y-m-d')) }}" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Jam Bimbingan <span class="text-rose-500">*</span></label>
-          <div class="grid grid-cols-2 gap-2">
-            @foreach($jamSlots as $slotValue => $slotLabel)
-              <label class="cursor-pointer">
-                <input type="radio" name="jam_bimbingan" value="{{ $slotValue }}" {{ old('jam_bimbingan') === $slotValue ? 'checked' : ($loop->first && !old('jam_bimbingan') ? 'checked' : '') }} required class="peer sr-only">
-                <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-semibold text-slate-700 text-center transition-all peer-checked:border-[#0056B3] peer-checked:bg-blue-50 peer-checked:text-[#0056B3] peer-checked:ring-1 peer-checked:ring-[#0056B3] hover:bg-slate-100">
-                  {{ $slotLabel }}
-                </div>
-              </label>
-            @endforeach
-          </div>
         </div>
 
         <div>
@@ -350,8 +356,22 @@
         </div>
 
         <div>
-          <label for="create_progres_laporan" class="block text-xs font-bold text-slate-700 mb-1">Progres Laporan (Opsional)</label>
-          <textarea id="create_progres_laporan" name="progres_laporan" rows="2" placeholder="Contoh: Draft Bab III selesai 70%, siap direview" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">{{ old('progres_laporan') }}</textarea>
+          <label for="create_catatan_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Catatan Pertemuan <span class="text-rose-500">*</span></label>
+          <textarea id="create_catatan_pertemuan" name="catatan_pertemuan" rows="3" required placeholder="Tuliskan ringkasan bahasan, pertanyaan, atau hasil diskusi pertemuan bimbingan..." class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">{{ old('catatan_pertemuan') }}</textarea>
+        </div>
+
+        <div>
+          <label for="create_progres_laporan" class="block text-xs font-bold text-slate-700 mb-1">Progres Laporan <span class="text-rose-500">*</span></label>
+          <textarea id="create_progres_laporan" name="progres_laporan" rows="2" required placeholder="Contoh: Draft Bab III selesai 70%, siap direview" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">{{ old('progres_laporan') }}</textarea>
+        </div>
+
+        <div>
+          <label for="create_foto_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span class="text-rose-500">*</span></label>
+          <input id="create_foto_pertemuan" type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" required onchange="previewSelectedImage(this, 'create_foto_preview_wrap', 'create_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
+          <span class="text-[11px] text-slate-400 mt-1 block">Format: JPG, PNG, atau WEBP (Maks. 5MB).</span>
+          <div id="create_foto_preview_wrap" class="hidden mt-2">
+            <img id="create_foto_preview" src="" alt="Pratinjau Foto Pertemuan" class="w-full max-h-44 object-cover rounded-xl border border-slate-200">
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -367,13 +387,13 @@
     </div>
   </div>
 
-  <!-- Modal Revisi / Ubah Jadwal Bimbingan (Mahasiswa) -->
+  <!-- Modal Revisi / Ubah Bimbingan (Mahasiswa) -->
   <div id="modalEditBimbinganF4" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 animate-scale-up">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-100 animate-scale-up max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-sm font-bold text-slate-800">Ubah Tanggal &amp; Jam Bimbingan (<span id="editBimbinganSesiLabel">Sesi #1</span>)</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Sesuaikan jadwal bimbingan lalu ajukan ulang ke dosen.</p>
+          <h3 class="text-sm font-bold text-slate-800">Ubah Pengajuan Bimbingan (<span id="editBimbinganSesiLabel">Sesi #1</span>)</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Sesuaikan tanggal pertemuan, catatan, dan dokumentasi lalu ajukan ulang ke dosen.</p>
         </div>
         <button type="button" onclick="closeEditBimbinganModal()" class="text-slate-400 hover:text-slate-600">
           <span class="material-symbols-outlined text-[18px]">close</span>
@@ -388,27 +408,13 @@
         <p id="editCatatanRevisiText" class="leading-relaxed whitespace-pre-line"></p>
       </div>
 
-      <form id="formEditBimbinganF4" method="POST" action="#" class="space-y-4 mt-4">
+      <form id="formEditBimbinganF4" method="POST" action="#" enctype="multipart/form-data" class="space-y-3.5 mt-4">
         @csrf
         @method('PUT')
 
         <div>
-          <label for="edit_tanggal_bimbingan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Bimbingan Baru <span class="text-rose-500">*</span></label>
+          <label for="edit_tanggal_bimbingan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pertemuan Baru <span class="text-rose-500">*</span></label>
           <input id="edit_tanggal_bimbingan" type="date" name="tanggal_bimbingan" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Jam Bimbingan Baru <span class="text-rose-500">*</span></label>
-          <div class="grid grid-cols-2 gap-2">
-            @foreach($jamSlots as $slotValue => $slotLabel)
-              <label class="cursor-pointer">
-                <input type="radio" name="jam_bimbingan" value="{{ $slotValue }}" required class="edit-jam-radio peer sr-only">
-                <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono font-semibold text-slate-700 text-center transition-all peer-checked:border-[#0056B3] peer-checked:bg-blue-50 peer-checked:text-[#0056B3] peer-checked:ring-1 peer-checked:ring-[#0056B3] hover:bg-slate-100">
-                  {{ $slotLabel }}
-                </div>
-              </label>
-            @endforeach
-          </div>
         </div>
 
         <div>
@@ -417,8 +423,22 @@
         </div>
 
         <div>
-          <label for="edit_progres_laporan" class="block text-xs font-bold text-slate-700 mb-1">Progres Laporan (Opsional)</label>
-          <textarea id="edit_progres_laporan" name="progres_laporan" rows="2" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]"></textarea>
+          <label for="edit_catatan_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Catatan Pertemuan <span class="text-rose-500">*</span></label>
+          <textarea id="edit_catatan_pertemuan" name="catatan_pertemuan" rows="3" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]"></textarea>
+        </div>
+
+        <div>
+          <label for="edit_progres_laporan" class="block text-xs font-bold text-slate-700 mb-1">Progres Laporan <span class="text-rose-500">*</span></label>
+          <textarea id="edit_progres_laporan" name="progres_laporan" rows="2" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]"></textarea>
+        </div>
+
+        <div>
+          <label for="edit_foto_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span id="edit_foto_req_mark" class="text-rose-500">*</span></label>
+          <input id="edit_foto_pertemuan" type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" required onchange="previewSelectedImage(this, 'edit_foto_preview_wrap', 'edit_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
+          <span id="edit_foto_help" class="text-[11px] text-slate-400 mt-1 block">Format: JPG, PNG, atau WEBP (Maks. 5MB).</span>
+          <div id="edit_foto_preview_wrap" class="hidden mt-2">
+            <img id="edit_foto_preview" src="" alt="Pratinjau Foto Pertemuan" class="w-full max-h-44 object-cover rounded-xl border border-slate-200">
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -438,6 +458,21 @@
 
 @push('scripts')
 <script>
+  function previewSelectedImage(input, wrapId, imgId) {
+    const wrap = document.getElementById(wrapId);
+    const img = document.getElementById(imgId);
+    if (!wrap || !img) return;
+
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        img.src = e.target.result;
+        wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
   function openCreateBimbinganModal() {
     document.getElementById('modalAjukanBimbinganF4')?.classList.remove('hidden');
   }
@@ -455,18 +490,27 @@
     document.getElementById('editBimbinganSesiLabel').textContent = 'Sesi #' + (button.getAttribute('data-sesi') || '');
     document.getElementById('edit_tanggal_bimbingan').value = button.getAttribute('data-tanggal') || '';
     document.getElementById('edit_materi_bimbingan').value = button.getAttribute('data-materi') || '';
+    document.getElementById('edit_catatan_pertemuan').value = button.getAttribute('data-catatan-pertemuan') || '';
     document.getElementById('edit_progres_laporan').value = button.getAttribute('data-progres') || '';
 
-    const currentJam = button.getAttribute('data-jam') || '';
-    const radios = document.querySelectorAll('.edit-jam-radio');
-    let matched = false;
-    radios.forEach(radio => {
-      const isMatch = radio.value === currentJam;
-      radio.checked = isMatch;
-      if (isMatch) matched = true;
-    });
-    if (!matched && radios.length > 0) {
-      radios[0].checked = true;
+    const hasFoto = button.getAttribute('data-has-foto') === '1';
+    const fotoUrl = button.getAttribute('data-foto-url') || '';
+    const fotoInput = document.getElementById('edit_foto_pertemuan');
+    const fotoWrap = document.getElementById('edit_foto_preview_wrap');
+    const fotoImg = document.getElementById('edit_foto_preview');
+    const fotoHelp = document.getElementById('edit_foto_help');
+
+    fotoInput.value = '';
+    if (hasFoto && fotoUrl) {
+      fotoInput.removeAttribute('required');
+      fotoImg.src = fotoUrl;
+      fotoWrap.classList.remove('hidden');
+      fotoHelp.textContent = 'Foto dokumentasi saat ini sudah tersimpan. Pilih file baru jika ingin menggantinya (JPG/PNG/WEBP, maks. 5MB).';
+    } else {
+      fotoInput.setAttribute('required', 'required');
+      fotoImg.src = '';
+      fotoWrap.classList.add('hidden');
+      fotoHelp.textContent = 'Wajib mengunggah foto dokumentasi pertemuan (JPG/PNG/WEBP, maks. 5MB).';
     }
 
     const catatanRevisi = (button.getAttribute('data-catatan-revisi') || '').trim();

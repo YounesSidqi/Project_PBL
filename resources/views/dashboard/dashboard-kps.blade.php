@@ -249,13 +249,13 @@
         </div>
 
         <div>
-          <label for="plot_company_name" class="block text-xs font-bold text-slate-700 mb-1">Perusahaan PKL (Opsional)</label>
-          <input type="text" name="company_name" id="plot_company_name" placeholder="Nama Perusahaan" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+          <label for="plot_company_name" class="block text-xs font-bold text-slate-700 mb-1">Perusahaan PKL <span class="text-rose-500">*</span></label>
+          <input type="text" name="company_name" id="plot_company_name" required placeholder="Nama Perusahaan" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
         </div>
 
         <div>
-          <label for="plot_internship_title" class="block text-xs font-bold text-slate-700 mb-1">Topik PKL (Opsional)</label>
-          <input type="text" name="internship_title" id="plot_internship_title" placeholder="Topik Magang" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+          <label for="plot_internship_title" class="block text-xs font-bold text-slate-700 mb-1">Topik PKL <span class="text-rose-500">*</span></label>
+          <input type="text" name="internship_title" id="plot_internship_title" required placeholder="Topik Magang" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
         </div>
       </div>
 
@@ -443,8 +443,8 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan (Opsional):</label>
-        <textarea name="notes" rows="2" placeholder="Catatan pengalihan..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Pengalihan <span class="text-rose-500">*</span></label>
+        <textarea name="notes" rows="2" required placeholder="Catatan pengalihan..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">

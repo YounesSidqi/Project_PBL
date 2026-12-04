@@ -85,14 +85,14 @@ class IndustriController extends Controller
         $request->validate([
             'modul_pekerjaan' => 'required|string|max:255',
             'spesifikasi_kebutuhan' => 'required|string|max:2000',
-            'target_minggu' => 'nullable|string|max:50',
+            'target_minggu' => 'required|string|max:50',
         ]);
 
         TugasF2::create([
             'pengajuan_magang_id' => $pengajuan->id,
             'modul_pekerjaan' => $request->modul_pekerjaan,
             'spesifikasi_kebutuhan' => $request->spesifikasi_kebutuhan,
-            'target_minggu' => $request->target_minggu ?: 'Minggu 1-4',
+            'target_minggu' => $request->target_minggu,
             'status' => 'todo',
         ]);
 
@@ -204,7 +204,7 @@ class IndustriController extends Controller
             'skor_desain' => 'required|numeric|min:5|max:10',
             'skor_implementasi' => 'required|numeric|min:5|max:10',
             'skor_pengujian' => 'required|numeric|min:5|max:10',
-            'saran_industri' => 'nullable|string|max:2000',
+            'saran_industri' => 'required|string|max:2000',
         ];
 
         $validated = $request->validate($rules);

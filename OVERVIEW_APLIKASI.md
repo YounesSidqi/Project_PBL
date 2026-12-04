@@ -272,10 +272,11 @@ Engine `scripts/compute_fuzzy.py` memproses setiap kategori secara terpisah (2 k
    - **R4 (`sangat_baik`):** $z_4 = 1.00x + 0.02M$
 4. **Defuzzifikasi Rata-rata Terbobot (*Weighted Average*) per Kategori:**
    $$Z_{\text{cat}} = \frac{\sum_{i=1}^{4} \alpha_i \cdot z_i}{\sum_{i=1}^{4} \alpha_i}$$
-5. **Agregasi Total Form & Nilai Akhir Skala 0–100:**
+5. **Agregasi Total Form, Nilai Akhir (0–100) & Konversi Grade:**
    $$\text{Total F5} = Z_{\text{softskill}} + Z_{\text{hardskill}}, \qquad \text{Total F6} = Z_{\text{pelaporan}} + Z_{\text{presentasi}} + Z_{\text{bimbingan}}$$
    $$\text{Nilai Akhir} = \text{round}\big(0.40 \times \text{Total F5} + 0.60 \times \text{Total F6},\ 1\big)$$
-   Hasil ditampilkan dalam format **`XX.X/100`** (contoh: `86.6/100`).
+   Hasil ditampilkan dalam format **`XX.X/100`** beserta **Grade (Nilai Huruf)** sesuai skala PNJ:
+   `81–100 = A` | `76–80,9 = A-` | `72–75,9 = B+` | `68–71,9 = B` | `64–67,9 = B-` | `60–63,9 = C+` | `56–59,9 = C` | `41–55,9 = D` | `01–40,9 = E`.
 6. **Keandalan (*Fault Tolerance*):** Jika eksekusi `python3` pada server gagal atau mengeluarkan JSON tidak valid, `FuzzyScoringService` otomatis menjalankan implementasi identik *fallback* Fuzzy Sugeno Orde-1 dalam bahasa PHP dan mencatat peringatan pada log Laravel.
 
 ---
@@ -305,7 +306,7 @@ Seluruh dokumen resmi menghilangkan tanda tangan basah dan menggunakan **Simbol 
 | :-: | :--- | :--- | :--- |
 | 1 | `users` | Akun terpusat seluruh 5 peran | `role`, `identifier` (NIM/NIP/DUDI-ID), `prodi`, `jurusan` (`TI`/`TMJ`/`TMD`/`RKS`), `dosen_id` (self-FK) |
 | 2 | `industris` | Master perusahaan mitra DUDI | `user_id` (akun DUDI), `nama_perusahaan`, `status_verifikasi` (`pending`/`acc`/`reject`), `catatan_admin` |
-| 3 | `pengajuan_magangs` | Entitas transaksi utama PKL | `mahasiswa_id`, `industri_id`, `dosen_id`, `status_surat_pengantar`, `status_penempatan`, `status_dosen`, `nomor_surat_pengantar`, `file_surat_keterangan`, `nilai_akhir_fuzzy`, `fuzzy_score_num`, `fuzzy_percentage` |
+| 3 | `pengajuan_magangs` | Entitas transaksi utama PKL | `mahasiswa_id`, `industri_id`, `dosen_id`, `status_surat_pengantar`, `status_penempatan`, `status_dosen`, `nomor_surat_pengantar`, `file_surat_keterangan`, `nilai_akhir_fuzzy`, `fuzzy_score_num`, `fuzzy_percentage`, `grade_akhir` |
 | 4 | `form_f1_pengajuan` | Siklus 4-fase penetapan dosen | `student_id`, `recommended_dosen_id`, `dosen_id`, `plotted_by`, `plotted_at`, `status` (`pending_admin`, `pending_kps`, `revision_requested`, `approved`, `cancelled`), `signature_hash`, `revision_notes` |
 | 5 | `form_f2_tugas` | Daftar tugas industri | `pengajuan_magang_id`, `modul_pekerjaan`, `spesifikasi_kebutuhan`, `target_minggu`, `status` (`todo`, `in_progress`, `acc`), `catatan_industri` |
 | 6 | `form_f3_logbook` | Logbook harian PKL | `user_id`, `dosen_id`, `pengajuan_magang_id`, `subject`, `tanggal`, `hari_terlambat`, `content`, `status` (dosen), `status_industri` (DUDI), `feedback`, `catatan_industri` |

@@ -9,7 +9,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BimbinganF4Controller extends Controller
 {
@@ -43,24 +44,32 @@ class BimbinganF4Controller extends Controller
                 ->with('error', 'Dosen pembimbing belum ditetapkan. Silakan selesaikan pengajuan dosen pembimbing (Form F1) terlebih dahulu.');
         }
 
-        $validated = $request->validate([
+        $rules = [
             'tanggal_bimbingan' => ['required', 'date'],
-            'jam_bimbingan' => [
-                $isMahasiswa ? 'required' : 'nullable',
-                'string',
-                Rule::in(BimbinganF4::jamSlotValues()),
-            ],
             'materi_bimbingan' => ['required', 'string', 'max:2000'],
-            'progres_laporan' => ['nullable', 'string', 'max:1000'],
-            'catatan_dosen' => ['nullable', 'string', 'max:1000'],
-        ], [
-            'tanggal_bimbingan.required' => 'Tanggal bimbingan wajib dipilih.',
-            'tanggal_bimbingan.date' => 'Format tanggal bimbingan tidak valid.',
-            'jam_bimbingan.required' => 'Jam bimbingan wajib dipilih.',
-            'jam_bimbingan.in' => 'Slot jam bimbingan yang dipilih tidak tersedia.',
+            'catatan_pertemuan' => ['required', 'string', 'max:3000'],
+            'progres_laporan' => ['required', 'string', 'max:1000'],
+            'foto_pertemuan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ];
+
+        if (! $isMahasiswa) {
+            $rules['catatan_dosen'] = ['required', 'string', 'max:1000'];
+        }
+
+        $validated = $request->validate($rules, [
+            'tanggal_bimbingan.required' => 'Tanggal pertemuan bimbingan wajib diisi.',
+            'tanggal_bimbingan.date' => 'Format tanggal pertemuan tidak valid.',
             'materi_bimbingan.required' => 'Materi / topik bimbingan wajib diisi.',
+            'catatan_pertemuan.required' => 'Catatan pertemuan wajib diisi.',
+            'progres_laporan.required' => 'Progres laporan wajib diisi.',
+            'foto_pertemuan.required' => 'Foto dokumentasi pertemuan wajib diunggah.',
+            'foto_pertemuan.image' => 'File dokumentasi harus berupa gambar.',
+            'foto_pertemuan.mimes' => 'Format foto dokumentasi harus JPG, JPEG, PNG, atau WEBP.',
+            'foto_pertemuan.max' => 'Ukuran foto dokumentasi maksimal 5MB.',
+            'catatan_dosen.required' => 'Catatan & arahan dosen wajib diisi.',
         ]);
 
+        $fotoPath = $request->file('foto_pertemuan')->store('bimbingan-f4', 'public');
         $nextSession = (BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)->max('sesi_ke') ?? 0) + 1;
 
         $bimbingan = BimbinganF4::create([
@@ -69,10 +78,12 @@ class BimbinganF4Controller extends Controller
             'dosen_id' => $dosenId,
             'sesi_ke' => $nextSession,
             'tanggal_bimbingan' => $validated['tanggal_bimbingan'],
-            'jam_bimbingan' => $validated['jam_bimbingan'] ?? null,
+            'jam_bimbingan' => null,
             'materi_bimbingan' => $validated['materi_bimbingan'],
-            'progres_laporan' => $validated['progres_laporan'] ?? null,
-            'catatan_dosen' => $isMahasiswa ? null : ($validated['catatan_dosen'] ?? null),
+            'catatan_pertemuan' => $validated['catatan_pertemuan'],
+            'foto_pertemuan' => $fotoPath,
+            'progres_laporan' => $validated['progres_laporan'],
+            'catatan_dosen' => $isMahasiswa ? null : $validated['catatan_dosen'],
             'catatan_revisi_jadwal' => null,
             'status' => $isMahasiswa ? BimbinganF4::STATUS_PENGAJUAN : BimbinganF4::STATUS_SELESAI,
             'selesai_at' => $isMahasiswa ? null : now(),
@@ -82,7 +93,7 @@ class BimbinganF4Controller extends Controller
             $tanggalFormatted = Carbon::parse($bimbingan->tanggal_bimbingan)->translatedFormat('d M Y');
 
             return redirect()->back()
-                ->with('success', "Pengajuan bimbingan Sesi Ke-{$nextSession} ({$tanggalFormatted}, {$bimbingan->jam_bimbingan} WIB) berhasil dikirim ke dosen pembimbing! Status saat ini: Pengajuan.");
+                ->with('success', "Pengajuan bimbingan Sesi Ke-{$nextSession} ({$tanggalFormatted}) beserta catatan & foto pertemuan berhasil dikirim ke dosen pembimbing! Status saat ini: Pengajuan.");
         }
 
         $totalSessions = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)
@@ -98,7 +109,7 @@ class BimbinganF4Controller extends Controller
     }
 
     /**
-     * Mahasiswa memperbarui tanggal/jam & detail bimbingan (khusus status pengajuan atau revisi).
+     * Mahasiswa memperbarui tanggal, catatan, progres & foto pertemuan bimbingan (khusus status pengajuan atau revisi).
      */
     public function update(Request $request, BimbinganF4 $bimbingan): RedirectResponse
     {
@@ -114,23 +125,42 @@ class BimbinganF4Controller extends Controller
                 ->with('error', 'Jadwal bimbingan yang sudah di-ACC, berjalan, atau selesai tidak dapat diubah lagi.');
         }
 
+        $photoRules = $bimbingan->foto_pertemuan
+            ? ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']
+            : ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+
         $validated = $request->validate([
             'tanggal_bimbingan' => ['required', 'date'],
-            'jam_bimbingan' => ['required', 'string', Rule::in(BimbinganF4::jamSlotValues())],
             'materi_bimbingan' => ['required', 'string', 'max:2000'],
-            'progres_laporan' => ['nullable', 'string', 'max:1000'],
+            'catatan_pertemuan' => ['required', 'string', 'max:3000'],
+            'progres_laporan' => ['required', 'string', 'max:1000'],
+            'foto_pertemuan' => $photoRules,
         ], [
-            'tanggal_bimbingan.required' => 'Tanggal bimbingan wajib dipilih.',
-            'jam_bimbingan.required' => 'Jam bimbingan wajib dipilih.',
-            'jam_bimbingan.in' => 'Slot jam bimbingan yang dipilih tidak tersedia.',
+            'tanggal_bimbingan.required' => 'Tanggal pertemuan bimbingan wajib diisi.',
             'materi_bimbingan.required' => 'Materi / topik bimbingan wajib diisi.',
+            'catatan_pertemuan.required' => 'Catatan pertemuan wajib diisi.',
+            'progres_laporan.required' => 'Progres laporan wajib diisi.',
+            'foto_pertemuan.required' => 'Foto dokumentasi pertemuan wajib diunggah.',
+            'foto_pertemuan.image' => 'File dokumentasi harus berupa gambar.',
+            'foto_pertemuan.mimes' => 'Format foto dokumentasi harus JPG, JPEG, PNG, atau WEBP.',
+            'foto_pertemuan.max' => 'Ukuran foto dokumentasi maksimal 5MB.',
         ]);
+
+        $fotoPath = $bimbingan->foto_pertemuan;
+        if ($request->hasFile('foto_pertemuan')) {
+            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+            $fotoPath = $request->file('foto_pertemuan')->store('bimbingan-f4', 'public');
+        }
 
         $bimbingan->update([
             'tanggal_bimbingan' => $validated['tanggal_bimbingan'],
-            'jam_bimbingan' => $validated['jam_bimbingan'],
+            'jam_bimbingan' => null,
             'materi_bimbingan' => $validated['materi_bimbingan'],
-            'progres_laporan' => $validated['progres_laporan'] ?? null,
+            'catatan_pertemuan' => $validated['catatan_pertemuan'],
+            'foto_pertemuan' => $fotoPath,
+            'progres_laporan' => $validated['progres_laporan'],
             'catatan_revisi_jadwal' => null,
             'status' => BimbinganF4::STATUS_PENGAJUAN,
         ]);
@@ -138,11 +168,38 @@ class BimbinganF4Controller extends Controller
         $tanggalFormatted = Carbon::parse($bimbingan->tanggal_bimbingan)->translatedFormat('d M Y');
 
         return redirect()->back()
-            ->with('success', "Jadwal bimbingan Sesi Ke-{$bimbingan->sesi_ke} berhasil diperbarui ({$tanggalFormatted}, {$bimbingan->jam_bimbingan} WIB) dan diajukan ulang ke dosen pembimbing.");
+            ->with('success', "Jadwal bimbingan Sesi Ke-{$bimbingan->sesi_ke} berhasil diperbarui ({$tanggalFormatted}) dan diajukan ulang ke dosen pembimbing.");
     }
 
     /**
-     * Dosen ACC waktu bimbingan & mengirim deskripsi/pesan (misal link Zoom) -> status: pending.
+     * Tampilkan file foto dokumentasi pertemuan bimbingan Form F4.
+     */
+    public function fotoPertemuan(BimbinganF4 $bimbingan): BinaryFileResponse
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        $canView = $bimbingan->mahasiswa_id === $user->id
+            || ($user->role === 'dosen' && $this->isAssignedDosenForBimbingan($user, $bimbingan))
+            || in_array($user->role, ['admin', 'kps'], true);
+
+        if (! $canView) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat foto dokumentasi bimbingan ini.');
+        }
+
+        if (! $bimbingan->foto_pertemuan || ! Storage::disk('public')->exists($bimbingan->foto_pertemuan)) {
+            abort(404, 'Foto dokumentasi pertemuan tidak ditemukan.');
+        }
+
+        return response()->file(Storage::disk('public')->path($bimbingan->foto_pertemuan));
+    }
+
+    /**
+     * Dosen ACC tanggal bimbingan & mengirim deskripsi/pesan (misal link Zoom) -> status: pending.
      */
     public function approve(Request $request, BimbinganF4 $bimbingan): RedirectResponse
     {
@@ -155,18 +212,19 @@ class BimbinganF4Controller extends Controller
 
         if (! in_array($bimbingan->status, [BimbinganF4::STATUS_PENGAJUAN, BimbinganF4::STATUS_REVISI], true)) {
             return redirect()->back()
-                ->with('error', 'Hanya bimbingan dengan status Pengajuan atau Revisi Jadwal yang dapat di-ACC waktunya.');
+                ->with('error', 'Hanya bimbingan dengan status Pengajuan atau Revisi Jadwal yang dapat di-ACC.');
         }
 
         $validated = $request->validate([
-            'deskripsi_jadwal' => ['nullable', 'string', 'max:2000'],
+            'deskripsi_jadwal' => ['required', 'string', 'max:2000'],
         ], [
-            'deskripsi_jadwal.max' => 'Deskripsi pesan / link Zoom maksimal 2000 karakter.',
+            'deskripsi_jadwal.required' => 'Deskripsi pesan / link pertemuan bimbingan wajib diisi.',
+            'deskripsi_jadwal.max' => 'Deskripsi pesan / link pertemuan maksimal 2000 karakter.',
         ]);
 
         $bimbingan->update([
             'status' => BimbinganF4::STATUS_PENDING,
-            'deskripsi_jadwal' => $validated['deskripsi_jadwal'] ?? null,
+            'deskripsi_jadwal' => $validated['deskripsi_jadwal'],
             'catatan_revisi_jadwal' => null,
         ]);
 
@@ -218,14 +276,29 @@ class BimbinganF4Controller extends Controller
         }
 
         $validated = $request->validate([
-            'catatan_dosen' => ['nullable', 'string', 'max:1000'],
-            'progres_laporan' => ['nullable', 'string', 'max:1000'],
+            'catatan_dosen' => ['required', 'string', 'max:1000'],
+            'progres_laporan' => ['required', 'string', 'max:1000'],
+            'catatan_pertemuan' => ['nullable', 'string', 'max:3000'],
+            'foto_pertemuan' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'catatan_dosen.required' => 'Catatan & arahan dosen wajib diisi sebelum menyelesaikan sesi.',
+            'progres_laporan.required' => 'Progres laporan wajib diisi sebelum menyelesaikan sesi.',
         ]);
+
+        $fotoPath = $bimbingan->foto_pertemuan;
+        if ($request->hasFile('foto_pertemuan')) {
+            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+            $fotoPath = $request->file('foto_pertemuan')->store('bimbingan-f4', 'public');
+        }
 
         $bimbingan->update([
             'status' => BimbinganF4::STATUS_SELESAI,
-            'catatan_dosen' => $request->filled('catatan_dosen') ? $validated['catatan_dosen'] : $bimbingan->catatan_dosen,
-            'progres_laporan' => $request->filled('progres_laporan') ? $validated['progres_laporan'] : $bimbingan->progres_laporan,
+            'catatan_dosen' => $validated['catatan_dosen'],
+            'progres_laporan' => $validated['progres_laporan'],
+            'catatan_pertemuan' => $request->filled('catatan_pertemuan') ? $validated['catatan_pertemuan'] : $bimbingan->catatan_pertemuan,
+            'foto_pertemuan' => $fotoPath,
             'selesai_at' => now(),
         ]);
 
@@ -242,7 +315,7 @@ class BimbinganF4Controller extends Controller
     }
 
     /**
-     * Dosen meminta revisi tanggal & jam bimbingan beserta catatan ketersediaan waktu dosen -> status: revisi.
+     * Dosen meminta revisi tanggal / jadwal pertemuan bimbingan -> status: revisi.
      */
     public function revisiJadwal(Request $request, BimbinganF4 $bimbingan): RedirectResponse
     {
@@ -261,7 +334,7 @@ class BimbinganF4Controller extends Controller
         $validated = $request->validate([
             'catatan_revisi_jadwal' => ['required', 'string', 'min:5', 'max:1000'],
         ], [
-            'catatan_revisi_jadwal.required' => 'Catatan ketersediaan tanggal/jam dosen wajib diisi agar mahasiswa mengetahui kapan Anda bisa.',
+            'catatan_revisi_jadwal.required' => 'Catatan ketersediaan tanggal/jadwal dosen wajib diisi agar mahasiswa mengetahui kapan Anda bisa.',
             'catatan_revisi_jadwal.min' => 'Catatan ketersediaan jadwal minimal 5 karakter.',
         ]);
 
@@ -271,7 +344,7 @@ class BimbinganF4Controller extends Controller
         ]);
 
         return redirect()->back()
-            ->with('success', "Permintaan revisi tanggal & jam untuk Sesi Ke-{$bimbingan->sesi_ke} berhasil dikirim ke mahasiswa.");
+            ->with('success', "Permintaan revisi tanggal pertemuan untuk Sesi Ke-{$bimbingan->sesi_ke} berhasil dikirim ke mahasiswa.");
     }
 
     /**
@@ -297,6 +370,10 @@ class BimbinganF4Controller extends Controller
             }
         } else {
             abort(403, 'Aksi tidak diizinkan.');
+        }
+
+        if ($bimbingan->foto_pertemuan && Storage::disk('public')->exists($bimbingan->foto_pertemuan)) {
+            Storage::disk('public')->delete($bimbingan->foto_pertemuan);
         }
 
         $sesi = $bimbingan->sesi_ke;

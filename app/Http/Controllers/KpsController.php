@@ -237,11 +237,13 @@ class KpsController extends Controller
         $request->validate([
             'student_id' => 'required|exists:users,id',
             'dosen_id' => 'required|exists:users,id',
-            'company_name' => 'nullable|string|max:255',
-            'internship_title' => 'nullable|string|max:255',
+            'company_name' => 'required|string|max:255',
+            'internship_title' => 'required|string|max:255',
         ], [
             'student_id.required' => 'Pilih mahasiswa yang ingin di-plot.',
             'dosen_id.required' => 'Pilih dosen pembimbing.',
+            'company_name.required' => 'Nama perusahaan PKL wajib diisi.',
+            'internship_title.required' => 'Topik / judul PKL wajib diisi.',
         ]);
 
         $student = User::where('id', $request->input('student_id'))->where('role', 'mahasiswa')->firstOrFail();

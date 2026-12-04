@@ -57,12 +57,12 @@
           <td class="border border-slate-300 p-2.5 text-center font-bold font-sans">#{{ $b->sesi_ke }}</td>
           <td class="border border-slate-300 p-2.5 font-sans">
             <div>{{ $b->tanggal_bimbingan->format('d/m/Y') }}</div>
-            @if($b->jam_bimbingan)
-              <div class="text-[10px] text-slate-500">{{ $b->jam_bimbingan }} WIB</div>
-            @endif
           </td>
           <td class="border border-slate-300 p-2.5">
             <p class="font-semibold">{{ $b->materi_bimbingan }}</p>
+            @if($b->catatan_pertemuan)
+              <p class="text-[10px] text-slate-600 mt-0.5">Catatan Pertemuan: {{ $b->catatan_pertemuan }}</p>
+            @endif
             @if($b->catatan_dosen)
               <p class="text-[10px] text-[#0056B3] italic mt-1">Arahan: {{ $b->catatan_dosen }}</p>
             @endif

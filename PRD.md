@@ -230,8 +230,20 @@ Sistem menerapkan arsitektur *Role-Based Access Control* (RBAC) dengan prinsip *
 [ Dashboard Mahasiswa & Form F6 Dosen ] ◄── Menampilkan format "86.6/100"
 ```
 
-### 9.3 Spesifikasi Output
-- Nilai akhir ditampilkan dalam rasio numerik skala 100 akurat (contoh: **`86.6/100`**) tanpa konversi huruf mutu di dashboard utama, dan tersimpan pada kolom `nilai_akhir_fuzzy`, `fuzzy_score_num`, serta `fuzzy_percentage`.
+### 9.3 Spesifikasi Output & Konversi Grade (Nilai Huruf)
+- Nilai akhir ditampilkan dalam rasio numerik skala 100 akurat (contoh: **`86.6/100`**) **beserta Grade (Nilai Huruf)** pada dashboard mahasiswa, halaman Form F6 dosen, dan Form F7 PDF, serta tersimpan pada kolom `nilai_akhir_fuzzy`, `fuzzy_score_num`, `fuzzy_percentage`, dan `grade_akhir`.
+
+| Rentang Nilai Akhir | Grade |
+| :---: | :---: |
+| `81 – 100` | **A** |
+| `76 – 80,9` | **A-** |
+| `72 – 75,9` | **B+** |
+| `68 – 71,9` | **B** |
+| `64 – 67,9` | **B-** |
+| `60 – 63,9` | **C+** |
+| `56 – 59,9` | **C** |
+| `41 – 55,9` | **D** |
+| `01 – 40,9` | **E** |
 
 ---
 
@@ -343,6 +355,7 @@ erDiagram
         string nilai_akhir_fuzzy "nullable (format XX.X/100)"
         float fuzzy_score_num "nullable"
         float fuzzy_percentage "nullable"
+        string grade_akhir "nullable (A, A-, B+, B, B-, C+, C, D, E)"
         text catatan_penolakan "nullable"
         timestamp created_at
         timestamp updated_at

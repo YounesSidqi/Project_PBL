@@ -6,9 +6,11 @@
       (request()->routeIs('*industri*') ? 'industri' :
       (request()->routeIs('*dosen*') ? 'dosen' : ($user->role ?? 'mahasiswa'))))
   ));
-  
+
   $tab = request()->query('tab');
-  if ($role === 'admin') {
+  if (request()->routeIs('rekap.nilai.*')) {
+    $active = 'rekap_nilai';
+  } elseif ($role === 'admin') {
     $active = match ($tab) {
       'plotting' => 'admin_plotting',
       'surat' => 'admin_surat',
@@ -44,7 +46,7 @@
   } else {
     $active = request()->routeIs('*logbook*') ? 'logbook' : (request()->routeIs('*dashboard*') ? 'dashboard' : '');
   }
-  
+
   if ($role === 'admin') {
     $userName = ($user && $user->role === 'admin') ? $user->name : 'Admin JTIK';
     $userRoleLabel = 'Admin Jurusan TIK';
@@ -61,7 +63,7 @@
     $userName = $user->name ?? 'Mahasiswa';
     $userRoleLabel = 'Mahasiswa PKL';
   }
-  
+
   if (str_starts_with($userName, 'Dr. ')) {
     $clean = trim(substr($userName, 4));
     $parts = preg_split('/\s+/', $clean);
@@ -96,7 +98,8 @@
   $adminNav = [
     [
       'id' => 'admin_surat',
-      'label' => 'Verifikasi Pengajuan',
+      'label' => 'Verifikasi Surat & Tempat PKL',
+      'sublabel' => 'Surat pengantar & bukti diterima',
       'icon' => 'mark_email_read',
       'route' => route('dashboard.admin', ['tab' => 'surat']),
       'badge' => ($totalPendingAdmin > 0 ? $totalPendingAdmin : null),
@@ -104,7 +107,8 @@
     ],
     [
       'id' => 'admin_plotting',
-      'label' => 'Plotting Dosen (F1)',
+      'label' => 'Plotting Dosen (Form F1)',
+      'sublabel' => 'Penentuan dosen pembimbing ke KPS',
       'icon' => 'assignment_ind',
       'route' => route('dashboard.admin', ['tab' => 'plotting']),
       'badge' => ($f1PendingAdminCount > 0 ? $f1PendingAdminCount : null),
@@ -112,7 +116,8 @@
     ],
     [
       'id' => 'admin_mahasiswa',
-      'label' => 'Data Mahasiswa & PKL',
+      'label' => 'Data Mahasiswa & Periode',
+      'sublabel' => 'Master kelas, angkatan & import CSV',
       'icon' => 'school',
       'route' => route('dashboard.admin', ['tab' => 'mahasiswa']),
       'badge' => null,
@@ -121,14 +126,25 @@
     [
       'id' => 'admin_industri',
       'label' => 'Mitra Industri (DUDI)',
+      'sublabel' => 'Verifikasi perusahaan & akun DUDI',
       'icon' => 'domain',
       'route' => route('dashboard.admin', ['tab' => 'industri']),
       'badge' => ($industriPendingCount > 0 ? $industriPendingCount . ' Pending' : null),
       'badgeClass' => 'bg-amber-100 text-amber-800 font-bold',
     ],
     [
+      'id' => 'rekap_nilai',
+      'label' => 'Rekap & Arsip Nilai PKL',
+      'sublabel' => 'Evaluasi per kelas, periode & ekspor',
+      'icon' => 'leaderboard',
+      'route' => route('rekap.nilai.index'),
+      'badge' => null,
+      'badgeClass' => '',
+    ],
+    [
       'id' => 'admin_users',
-      'label' => 'Dosen & Akun Pengguna',
+      'label' => 'Akun & Reset Password',
+      'sublabel' => 'Manajemen kredensial pengguna',
       'icon' => 'manage_accounts',
       'route' => route('dashboard.admin', ['tab' => 'users']),
       'badge' => null,
@@ -142,7 +158,8 @@
   $kpsNav = [
     [
       'id' => 'dashboard_kps',
-      'label' => 'Ringkasan KPS',
+      'label' => 'Ringkasan Program Studi',
+      'sublabel' => 'Statistik penetapan & kuota PKL',
       'icon' => 'dashboard',
       'route' => route('dashboard.kps', ['tab' => 'ringkasan']),
       'badge' => null,
@@ -150,7 +167,8 @@
     ],
     [
       'id' => 'plotting_f1',
-      'label' => 'Penetapan F1',
+      'label' => 'Persetujuan Plotting (Form F1)',
+      'sublabel' => 'Approve atau revisi plotting Admin',
       'icon' => 'assignment_turned_in',
       'route' => route('dashboard.kps', ['tab' => 'plotting']),
       'badge' => ($pendingKpsCount > 0 ? $pendingKpsCount : null),
@@ -158,7 +176,8 @@
     ],
     [
       'id' => 'kuota_dosen',
-      'label' => 'Kuota Dosen',
+      'label' => 'Kuota & Distribusi Dosen',
+      'sublabel' => 'Kapasitas 7 mahasiswa & pindah dosen',
       'icon' => 'pie_chart',
       'route' => route('dashboard.kps', ['tab' => 'kuota']),
       'badge' => $totalDosenCount,
@@ -166,9 +185,19 @@
     ],
     [
       'id' => 'rekap_mahasiswa',
-      'label' => 'Rekap Mahasiswa',
+      'label' => 'Rekap Data Mahasiswa',
+      'sublabel' => 'Status pembimbing seluruh mahasiswa',
       'icon' => 'badge',
       'route' => route('dashboard.kps', ['tab' => 'rekap']),
+      'badge' => null,
+      'badgeClass' => '',
+    ],
+    [
+      'id' => 'rekap_nilai',
+      'label' => 'Rekap & Arsip Nilai PKL',
+      'sublabel' => 'Evaluasi nilai per kelas & mahasiswa',
+      'icon' => 'leaderboard',
+      'route' => route('rekap.nilai.index'),
       'badge' => null,
       'badgeClass' => '',
     ],
@@ -180,7 +209,8 @@
   $industriNav = [
     [
       'id' => 'industri_mahasiswa',
-      'label' => 'Mahasiswa Magang',
+      'label' => 'Daftar Mahasiswa Magang',
+      'sublabel' => 'Mahasiswa aktif di perusahaan',
       'icon' => 'groups',
       'route' => route('dashboard.industri', $industriParams(['tab' => 'mahasiswa'])),
       'badge' => null,
@@ -188,7 +218,8 @@
     ],
     [
       'id' => 'industri_f2',
-      'label' => 'Matriks Tugas (F2)',
+      'label' => 'Kelola Tugas Industri (Form F2)',
+      'sublabel' => 'Target pekerjaan & status ACC',
       'icon' => 'task_alt',
       'route' => route('dashboard.industri', $industriParams(['tab' => 'f2'])),
       'badge' => null,
@@ -196,7 +227,8 @@
     ],
     [
       'id' => 'industri_f3',
-      'label' => 'Logbook Harian (F3)',
+      'label' => 'Verifikasi Logbook Harian (F3)',
+      'sublabel' => 'Review & ACC aktivitas harian',
       'icon' => 'history_edu',
       'route' => route('dashboard.industri', $industriParams(['tab' => 'f3'])),
       'badge' => null,
@@ -204,7 +236,8 @@
     ],
     [
       'id' => 'industri_f5',
-      'label' => 'Evaluasi Kinerja (F5)',
+      'label' => 'Evaluasi Kinerja Industri (F5)',
+      'sublabel' => 'Penilaian DUDI rahasia (40%)',
       'icon' => 'grade',
       'route' => route('form.f5.industri', $industriParams()),
       'badge' => '40%',
@@ -223,7 +256,8 @@
   $mahasiswaNav = [
     [
       'id' => 'dashboard',
-      'label' => 'Dashboard & Penempatan',
+      'label' => 'Dashboard & Alur PKL',
+      'sublabel' => 'Surat pengantar, mitra & dosen',
       'icon' => 'dashboard',
       'route' => route('dashboard.mahasiswa'),
       'badge' => null,
@@ -232,7 +266,8 @@
     ],
     [
       'id' => 'f2',
-      'label' => 'Matriks Tugas (F2)',
+      'label' => 'Daftar Tugas Industri (Form F2)',
+      'sublabel' => 'Target & spesifikasi kerja DUDI',
       'icon' => 'terminal',
       'route' => $mhsHasCompany ? route('form.f2.mahasiswa') : '#',
       'badge' => null,
@@ -241,7 +276,8 @@
     ],
     [
       'id' => 'logbook',
-      'label' => 'Logbook Harian (F3)',
+      'label' => 'Logbook Harian PKL (Form F3)',
+      'sublabel' => 'Catatan aktivitas kerja harian',
       'icon' => 'menu_book',
       'route' => $mhsHasDosenStep ? route('logbook.mahasiswa') : '#',
       'badge' => null,
@@ -250,7 +286,8 @@
     ],
     [
       'id' => 'f4',
-      'label' => 'Bimbingan Dosen (F4)',
+      'label' => 'Bimbingan Dosen (Form F4)',
+      'sublabel' => 'Jadwal, catatan & foto pertemuan',
       'icon' => 'co_present',
       'route' => $mhsHasDosenStep ? route('form.f4.mahasiswa') : '#',
       'badge' => null,
@@ -267,6 +304,7 @@
     [
       'id' => 'dashboard',
       'label' => 'Mahasiswa Bimbingan',
+      'sublabel' => 'Daftar bimbingan & kuota dosen',
       'icon' => 'groups',
       'route' => route('dashboard.dosen'),
       'badge' => $studentCount . '/7',
@@ -274,7 +312,8 @@
     ],
     [
       'id' => 'f2',
-      'label' => 'Matriks Tugas (F2)',
+      'label' => 'Monitoring Tugas (Form F2)',
+      'sublabel' => 'Pantau target pekerjaan industri',
       'icon' => 'terminal',
       'route' => route('form.f2.dosen'),
       'badge' => null,
@@ -282,7 +321,8 @@
     ],
     [
       'id' => 'logbook',
-      'label' => 'Logbook Harian (F3)',
+      'label' => 'Review Logbook Harian (F3)',
+      'sublabel' => 'Periksa jurnal harian mahasiswa',
       'icon' => 'rate_review',
       'route' => route('logbook.dosen'),
       'badge' => ($pendingCount > 0 ? $pendingCount : null),
@@ -290,7 +330,8 @@
     ],
     [
       'id' => 'f4',
-      'label' => 'Buku Bimbingan (F4)',
+      'label' => 'Buku Bimbingan Dosen (F4)',
+      'sublabel' => 'ACC jadwal, catatan & foto sesi',
       'icon' => 'co_present',
       'route' => route('form.f4.dosen'),
       'badge' => null,
@@ -298,11 +339,21 @@
     ],
     [
       'id' => 'f6',
-      'label' => 'Evaluasi Akademik (F6)',
+      'label' => 'Evaluasi & Nilai Akhir (F6)',
+      'sublabel' => 'Nilai dosen 60% & hitung Fuzzy',
       'icon' => 'grade',
       'route' => route('form.f6.dosen'),
       'badge' => '60%',
       'badgeClass' => 'bg-emerald-100 text-emerald-800 font-bold',
+    ],
+    [
+      'id' => 'rekap_nilai',
+      'label' => 'Rekap & Arsip Nilai PKL',
+      'sublabel' => 'Evaluasi per kelas & mahasiswa',
+      'icon' => 'leaderboard',
+      'route' => route('rekap.nilai.index'),
+      'badge' => null,
+      'badgeClass' => '',
     ],
   ];
 
@@ -322,7 +373,7 @@
 <!-- Sidebar Navigation Component -->
 <aside id="main-sidebar" class="fixed top-0 bottom-0 left-0 w-64 sm:w-72 bg-white border-r border-slate-200/80 z-50 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
   <div class="flex flex-col flex-1 overflow-y-auto">
-    
+
     <!-- Brand Header -->
     <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
       <a href="{{ $role === 'admin' ? route('dashboard.admin') : ($role === 'kps' ? route('dashboard.kps') : ($role === 'industri' || $role === 'dudi' ? route('dashboard.industri') : ($role === 'dosen' ? route('dashboard.dosen') : route('dashboard.mahasiswa')))) }}" class="flex items-center gap-3 group">
@@ -358,32 +409,44 @@
 
           @if($isLocked)
             <div title="Selesaikan tahapan sebelumnya di Dashboard untuk membuka menu ini"
-                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-400 bg-slate-50/50 cursor-not-allowed select-none opacity-65">
-              <span class="material-symbols-outlined text-[19px] text-slate-300">
+                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-slate-400 bg-slate-50/50 cursor-not-allowed select-none opacity-65">
+              <span class="material-symbols-outlined text-[19px] text-slate-300 shrink-0">
                 {{ $item['icon'] }}
               </span>
-              <span class="truncate flex-1">{{ $item['label'] }}</span>
-              <span class="material-symbols-outlined text-[15px] text-slate-400">lock</span>
+              <div class="min-w-0 flex-1">
+                <span class="truncate block font-semibold">{{ $item['label'] }}</span>
+                @if(!empty($item['sublabel']))
+                  <span class="truncate block text-[10px] text-slate-400">{{ $item['sublabel'] }}</span>
+                @endif
+              </div>
+              <span class="material-symbols-outlined text-[15px] text-slate-400 shrink-0">lock</span>
             </div>
           @else
-            <a href="{{ $item['route'] }}" 
+            <a href="{{ $item['route'] }}"
                data-nav-item="{{ $item['id'] }}"
                @if(!empty($item['onclick'])) onclick="{!! $item['onclick'] !!}" @endif
-               class="sidebar-nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition-all relative
-                      {{ $isSelected 
-                         ? 'bg-[#0056B3] text-white font-semibold shadow-sm' 
-                         : 'text-slate-600 hover:text-[#0056B3] hover:bg-slate-50 font-medium' }}">
-              
-              <span class="material-symbols-outlined sidebar-nav-icon text-[19px] transition-colors
+               class="sidebar-nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all relative
+                      {{ $isSelected
+                         ? 'bg-[#0056B3] text-white font-semibold shadow-sm'
+                         : 'text-slate-700 hover:text-[#0056B3] hover:bg-slate-50 font-medium' }}">
+
+              <span class="material-symbols-outlined sidebar-nav-icon text-[19px] transition-colors shrink-0
                            {{ $isSelected ? 'text-white material-symbols-fill' : 'text-slate-400 group-hover:text-[#0056B3]' }}">
                 {{ $item['icon'] }}
               </span>
 
-              <span class="truncate flex-1">{{ $item['label'] }}</span>
+              <div class="min-w-0 flex-1">
+                <span class="truncate block font-semibold leading-snug">{{ $item['label'] }}</span>
+                @if(!empty($item['sublabel']))
+                  <span class="truncate block text-[10px] leading-tight mt-0.5 {{ $isSelected ? 'text-blue-100' : 'text-slate-400 group-hover:text-slate-500' }}">
+                    {{ $item['sublabel'] }}
+                  </span>
+                @endif
+              </div>
 
               @if(!empty($item['badge']))
                 <span data-original-badge="{{ $item['badgeClass'] }}"
-                      class="sidebar-nav-badge text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap
+                      class="sidebar-nav-badge text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0
                              {{ $isSelected ? 'bg-white/20 text-white' : $item['badgeClass'] }}">
                   {{ $item['badge'] }}
                 </span>
