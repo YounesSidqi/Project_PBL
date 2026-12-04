@@ -286,8 +286,10 @@ class PenilaianController extends Controller
     {
         $pengajuan->load(['evaluasiF5', 'evaluasiF6', 'mahasiswa']);
 
-        // 1. Validasi syarat minimal 8 sesi bimbingan F4
-        $totalBimbingan = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)->count();
+        // 1. Validasi syarat minimal 8 sesi bimbingan F4 yang sudah selesai
+        $totalBimbingan = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)
+            ->whereIn('status', BimbinganF4::completedStatuses())
+            ->count();
         if ($totalBimbingan < 8) {
             return redirect()->back()
                 ->with('error', "Nilai akhir Fuzzy Logic belum dapat ditransmisikan karena jumlah sesi bimbingan F4 baru {$totalBimbingan} kali. Sesuai Panduan PKL 2026, wajib menyelesaikan minimal 8 kali sesi bimbingan sebelum evaluasi akhir.");

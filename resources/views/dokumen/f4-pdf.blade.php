@@ -55,7 +55,12 @@
         @forelse($bimbingans as $b)
         <tr>
           <td class="border border-slate-300 p-2.5 text-center font-bold font-sans">#{{ $b->sesi_ke }}</td>
-          <td class="border border-slate-300 p-2.5 font-sans">{{ $b->tanggal_bimbingan->format('d/m/Y') }}</td>
+          <td class="border border-slate-300 p-2.5 font-sans">
+            <div>{{ $b->tanggal_bimbingan->format('d/m/Y') }}</div>
+            @if($b->jam_bimbingan)
+              <div class="text-[10px] text-slate-500">{{ $b->jam_bimbingan }} WIB</div>
+            @endif
+          </td>
           <td class="border border-slate-300 p-2.5">
             <p class="font-semibold">{{ $b->materi_bimbingan }}</p>
             @if($b->catatan_dosen)

@@ -581,18 +581,62 @@
 
       <div class="space-y-2">
         @forelse($upcomingBimbingans as $sesiBimb)
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between gap-3">
+          @php
+            $bimbSelesai = $sesiBimb->isCompleted();
+            $bimbBerjalan = $sesiBimb->status === 'berjalan';
+            $bimbPending = $sesiBimb->status === 'pending';
+            $bimbRevisi = $sesiBimb->status === 'revisi';
+            $bimbBoxClass = match (true) {
+              $bimbBerjalan => 'bg-teal-50/70 border-teal-200',
+              $bimbPending => 'bg-indigo-50/50 border-indigo-200',
+              $bimbRevisi => 'bg-amber-50/70 border-amber-200',
+              default => 'bg-slate-50 border-slate-200/60',
+            };
+            $bimbDateBg = match (true) {
+              $bimbSelesai => 'bg-emerald-600',
+              $bimbBerjalan => 'bg-[#02796B]',
+              $bimbPending => 'bg-indigo-600',
+              $bimbRevisi => 'bg-amber-600',
+              default => 'bg-[#0056B3]',
+            };
+          @endphp
+          <div class="p-3 rounded-xl {{ $bimbBoxClass }} border flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-lg bg-[#0056B3] text-white flex flex-col items-center justify-center font-mono font-bold leading-none shrink-0">
+              <div class="w-9 h-9 rounded-lg {{ $bimbDateBg }} text-white flex flex-col items-center justify-center font-mono font-bold leading-none shrink-0">
                 <span class="text-[8px] uppercase">{{ \Carbon\Carbon::parse($sesiBimb->tanggal_bimbingan)->translatedFormat('M') }}</span>
                 <span class="text-xs">{{ \Carbon\Carbon::parse($sesiBimb->tanggal_bimbingan)->format('d') }}</span>
               </div>
               <div class="min-w-0">
                 <h5 class="text-xs font-bold text-slate-800 truncate">Sesi {{ $sesiBimb->sesi_ke }}: {{ $sesiBimb->materi_bimbingan }}</h5>
-                <p class="text-[11px] text-slate-500 truncate">{{ $sesiBimb->catatan_dosen ?: 'Terverifikasi Dosen' }}</p>
+                <p class="text-[11px] text-slate-500 truncate">
+                  @if($sesiBimb->jam_bimbingan)
+                    <span class="font-mono font-semibold text-[#0056B3]">{{ $sesiBimb->jam_bimbingan }} WIB</span> •
+                  @endif
+                  @if($bimbSelesai)
+                    <span class="text-emerald-700 font-semibold">Selesai</span>{{ $sesiBimb->catatan_dosen ? ' — ' . $sesiBimb->catatan_dosen : '' }}
+                  @elseif($bimbBerjalan)
+                    <span class="text-[#02796B] font-semibold">Sedang Berjalan</span>
+                  @elseif($bimbPending)
+                    <span class="text-indigo-700 font-semibold">Pending</span>{{ $sesiBimb->deskripsi_jadwal ? ' — ' . $sesiBimb->deskripsi_jadwal : ' — Menunggu Dimulai' }}
+                  @elseif($bimbRevisi)
+                    <span class="text-amber-700 font-semibold">Revisi Jadwal: {{ $sesiBimb->catatan_revisi_jadwal }}</span>
+                  @else
+                    Pengajuan — Menunggu ACC Dosen
+                  @endif
+                </p>
               </div>
             </div>
-            <span class="material-symbols-outlined text-emerald-500 text-[18px] shrink-0">check_circle</span>
+            @if($bimbSelesai)
+              <span class="material-symbols-outlined text-emerald-500 text-[18px] shrink-0" title="Selesai">check_circle</span>
+            @elseif($bimbBerjalan)
+              <span class="material-symbols-outlined text-[#02796B] text-[18px] shrink-0" title="Berjalan">play_circle</span>
+            @elseif($bimbPending)
+              <span class="material-symbols-outlined text-indigo-600 text-[18px] shrink-0" title="Pending">event_available</span>
+            @elseif($bimbRevisi)
+              <span class="material-symbols-outlined text-amber-600 text-[18px] shrink-0" title="Revisi Jadwal">edit_calendar</span>
+            @else
+              <span class="material-symbols-outlined text-blue-500 text-[18px] shrink-0" title="Pengajuan">schedule</span>
+            @endif
           </div>
         @empty
           <div class="p-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">

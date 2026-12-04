@@ -107,6 +107,8 @@
         $stLogbooksCount = $st->logbooks ? $st->logbooks->count() : 0;
         $stPendingCount = $st->logbooks ? $st->logbooks->where('status', 'pending')->count() : 0;
         $pm = $st->pengajuanMagangAktif;
+        $stPengajuanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'pengajuan')->count() : 0;
+        $stBerjalanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'berjalan')->count() : 0;
         $companyName = $pm?->industri?->nama_perusahaan ?? $st->company ?? 'Belum Ada Tempat PKL';
       @endphp
       <div class="student-card p-4 rounded-xl bg-white border border-slate-200 hover:border-[#0056B3]/40 transition-all" data-status="{{ $stPendingCount > 0 ? 'review' : 'uptodate' }}" data-name="{{ strtolower($st->name . ' ' . $st->identifier) }}">
@@ -123,6 +125,12 @@
                   <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">{{ $stPendingCount }} Perlu Review</span>
                 @else
                   <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Logbook Aman</span>
+                @endif
+                @if($stPengajuanBimbinganCount > 0)
+                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#0056B3] border border-blue-200 text-[10px] font-bold">{{ $stPengajuanBimbinganCount }} Pengajuan Bimbingan</span>
+                @endif
+                @if($stBerjalanBimbinganCount > 0)
+                  <span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#02796B] border border-teal-200 text-[10px] font-bold">Bimbingan Berjalan</span>
                 @endif
               </div>
               <p class="text-xs text-slate-500 mt-0.5 truncate">

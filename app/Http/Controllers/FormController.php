@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BimbinganF4;
 use App\Models\Industri;
 use App\Models\PengajuanMagang;
 use App\Models\User;
@@ -88,10 +89,26 @@ class FormController extends Controller
             ->latest()
             ->first();
 
+        $dosenPembimbing = $pengajuan?->dosen ?? $user->dosen;
         $bimbingans = $pengajuan ? $pengajuan->bimbingans()->orderBy('sesi_ke', 'asc')->get() : collect();
-        $totalSessions = $bimbingans->count();
+        $totalSessions = $bimbingans->whereIn('status', BimbinganF4::completedStatuses())->count();
+        $pengajuanCount = $bimbingans->where('status', BimbinganF4::STATUS_PENGAJUAN)->count();
+        $pendingCount = $bimbingans->where('status', BimbinganF4::STATUS_PENDING)->count();
+        $berjalanCount = $bimbingans->where('status', BimbinganF4::STATUS_BERJALAN)->count();
+        $revisiCount = $bimbingans->where('status', BimbinganF4::STATUS_REVISI)->count();
+        $jamSlots = BimbinganF4::JAM_SLOTS;
 
-        return view('form.f4-mahasiswa', compact('pengajuan', 'bimbingans', 'totalSessions'));
+        return view('form.f4-mahasiswa', compact(
+            'pengajuan',
+            'dosenPembimbing',
+            'bimbingans',
+            'totalSessions',
+            'pengajuanCount',
+            'pendingCount',
+            'berjalanCount',
+            'revisiCount',
+            'jamSlots'
+        ));
     }
 
     /**
@@ -113,9 +130,24 @@ class FormController extends Controller
             : $students->first();
 
         $bimbingans = $selectedPengajuan ? $selectedPengajuan->bimbingans()->orderBy('sesi_ke', 'asc')->get() : collect();
-        $totalSessions = $bimbingans->count();
+        $totalSessions = $bimbingans->whereIn('status', BimbinganF4::completedStatuses())->count();
+        $pengajuanCount = $bimbingans->where('status', BimbinganF4::STATUS_PENGAJUAN)->count();
+        $pendingCount = $bimbingans->where('status', BimbinganF4::STATUS_PENDING)->count();
+        $berjalanCount = $bimbingans->where('status', BimbinganF4::STATUS_BERJALAN)->count();
+        $revisiCount = $bimbingans->where('status', BimbinganF4::STATUS_REVISI)->count();
+        $jamSlots = BimbinganF4::JAM_SLOTS;
 
-        return view('form.f4-dosen', compact('students', 'selectedPengajuan', 'bimbingans', 'totalSessions'));
+        return view('form.f4-dosen', compact(
+            'students',
+            'selectedPengajuan',
+            'bimbingans',
+            'totalSessions',
+            'pengajuanCount',
+            'pendingCount',
+            'berjalanCount',
+            'revisiCount',
+            'jamSlots'
+        ));
     }
 
     /**
@@ -188,7 +220,9 @@ class FormController extends Controller
 
         $evalF6 = $selectedPengajuan?->evaluasiF6;
         $evalF5 = $selectedPengajuan?->evaluasiF5;
-        $bimbingansCount = $selectedPengajuan ? $selectedPengajuan->bimbingans->count() : 0;
+        $bimbingansCount = $selectedPengajuan
+            ? $selectedPengajuan->bimbingans->whereIn('status', BimbinganF4::completedStatuses())->count()
+            : 0;
         $canTransmitFuzzy = ($bimbingansCount >= 8) && $evalF5 && $evalF6;
 
         return view('form.f6-dosen', compact('user', 'students', 'selectedPengajuan', 'evalF6', 'evalF5', 'bimbingansCount', 'canTransmitFuzzy'));

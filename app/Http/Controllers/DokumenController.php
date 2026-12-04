@@ -73,7 +73,10 @@ class DokumenController extends Controller
     public function cetakF4(PengajuanMagang $pengajuan)
     {
         $pengajuan->load(['mahasiswa', 'industri', 'dosen']);
-        $bimbingans = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)->orderBy('sesi_ke', 'asc')->get();
+        $bimbingans = BimbinganF4::where('pengajuan_magang_id', $pengajuan->id)
+            ->whereIn('status', BimbinganF4::completedStatuses())
+            ->orderBy('sesi_ke', 'asc')
+            ->get();
 
         return view('dokumen.f4-pdf', compact('pengajuan', 'bimbingans'));
     }

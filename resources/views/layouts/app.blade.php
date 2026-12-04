@@ -120,6 +120,20 @@
       </div>
     @endif
 
+    @if(session('info'))
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5">
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-[#0056B3] flex items-center justify-between shadow-sm animate-scale-up">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#0056B3] text-[20px]">info</span>
+            <span class="text-xs sm:text-sm font-semibold">{{ session('info') }}</span>
+          </div>
+          <button onclick="this.parentElement.remove()" class="text-blue-500 hover:text-blue-800 p-1">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+      </div>
+    @endif
+
     <!-- Page Content -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-5">
       @yield('content')
