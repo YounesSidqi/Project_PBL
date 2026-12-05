@@ -8,10 +8,7 @@
 @section('content')
 <!-- Header -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div>
-    <h2 class="text-xl font-bold font-heading text-slate-900">Form F4: Buku Bimbingan Dosen</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Ajukan tanggal bimbingan, lengkapi catatan &amp; foto dokumentasi pertemuan (Pengajuan → Pending → Berjalan → Selesai).</p>
-  </div>
+  <h2 class="text-xl font-bold font-heading text-slate-900">Form F4: Buku Bimbingan Dosen</h2>
 
   @if($pengajuan)
     <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
@@ -45,14 +42,9 @@
 @endif
 
 @if($revisiCount > 0)
-  <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div class="flex items-start gap-2.5">
-      <span class="material-symbols-outlined text-amber-600 text-[20px] mt-0.5 shrink-0">edit_calendar</span>
-      <div>
-        <h3 class="text-xs sm:text-sm font-bold">Ada {{ $revisiCount }} Jadwal Bimbingan yang Perlu Direvisi</h3>
-        <p class="text-xs text-amber-800 mt-0.5">Dosen pembimbing meminta penyesuaian tanggal pertemuan bimbingan. Silakan baca catatan dari dosen lalu ubah jadwal di bawah ini.</p>
-      </div>
-    </div>
+  <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-2.5 text-xs font-bold">
+    <span class="material-symbols-outlined text-amber-600 text-[18px] shrink-0">edit_calendar</span>
+    <span>Ada {{ $revisiCount }} jadwal bimbingan perlu direvisi sesuai catatan dosen.</span>
   </div>
 @endif
 

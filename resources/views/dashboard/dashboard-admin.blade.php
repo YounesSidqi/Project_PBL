@@ -7,27 +7,16 @@
 
 @section('content')
 <!-- Header -->
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-  <div>
-    <h1 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-900 tracking-tight">
-      Dashboard Admin Jurusan {{ $admin?->effective_jurusan ?? 'TIK' }}
-    </h1>
-    <p class="text-xs text-slate-500 mt-0.5">
-      Verifikasi tempat PKL, surat pengantar, plotting dosen pembimbing, dan data mahasiswa jurusan {{ $admin?->effective_jurusan ?? 'TIK' }}.
-    </p>
-  </div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+  <h1 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-900 tracking-tight">
+    Admin Prodi {{ $admin?->effective_jurusan ?? 'TIK' }}
+  </h1>
 
-  <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-    <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
-       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors">
-      <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-      <span>Print / Export PDF Nilai Prodi {{ $admin?->effective_jurusan ?? 'TIK' }}</span>
-    </a>
-    <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-[#0056B3] border border-blue-200 text-xs font-bold">
-      <span class="material-symbols-outlined text-[16px]">verified_user</span>
-      <span>Admin {{ $admin?->effective_jurusan ?? 'JTIK' }} PNJ</span>
-    </span>
-  </div>
+  <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
+     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors self-start sm:self-auto">
+    <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+    <span>Export PDF Nilai ({{ $admin?->effective_jurusan ?? 'TIK' }})</span>
+  </a>
 </div>
 
 <!-- Stats Row -->
@@ -85,13 +74,10 @@
 @if($tab === 'plotting' || $tab === 'overview')
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm mb-6 space-y-4">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-    <div>
-      <h2 class="text-base font-bold font-heading text-slate-800">Plotting Dosen Pembimbing (Form F1) — Jurusan {{ $admin?->effective_jurusan ?? 'TIK' }}</h2>
-      <p class="text-xs text-slate-500">Tentukan dan plot dosen pembimbing untuk mahasiswa jurusan {{ $admin?->effective_jurusan ?? 'TIK' }}, lalu teruskan ke KPS untuk di-approve.</p>
-    </div>
+    <h2 class="text-base font-bold font-heading text-slate-800">Plotting Dosen (Form F1)</h2>
     @if(($stats['f1_revision'] ?? 0) > 0)
       <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
-        {{ $stats['f1_revision'] }} Perlu Revisi Plotting
+        {{ $stats['f1_revision'] }} Perlu Revisi
       </span>
     @endif
   </div>
@@ -113,22 +99,22 @@
               <span class="px-2 py-0.5 rounded bg-blue-50 text-[#0056B3] text-[11px] font-mono font-semibold">{{ $f1App->student->identifier }}</span>
               <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $f1App->student->effective_jurusan }}</span>
               @if($isRevision)
-                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Diminta Revisi oleh KPS</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Revisi KPS</span>
               @elseif($isPendingAdmin)
                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Menunggu Plotting Admin</span>
               @elseif($isPendingKps)
-                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">Diteruskan ke KPS (Pending KPS)</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">Pending KPS</span>
               @elseif($isApproved)
-                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Approved KPS</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Approved</span>
               @endif
             </div>
             <p class="text-xs text-slate-600">
               <strong>{{ $f1App->company_name ?? 'Instansi PKL' }}</strong> — {{ $f1App->internship_title ?? '-' }}
             </p>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-              <span>Rekomendasi Mahasiswa: <strong class="text-slate-800">{{ $recDosen->name ?? '-' }}</strong></span>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span>Usulan: <strong class="text-slate-700">{{ $recDosen->name ?? '-' }}</strong></span>
               @if($f1App->plotted_by || $isPendingKps || $isApproved)
-                <span>Hasil Plotting Admin: <strong class="text-[#0056B3]">{{ $f1App->dosen->name ?? '-' }}</strong></span>
+                <span>Plot: <strong class="text-[#0056B3]">{{ $f1App->dosen->name ?? '-' }}</strong></span>
               @endif
             </div>
           </div>
@@ -136,7 +122,7 @@
           @if(!$isApproved)
             <form method="POST" action="{{ route('admin.f1.plot', $f1App->id) }}" class="flex flex-wrap items-center gap-2 shrink-0">
               @csrf
-              <select name="dosen_id" required class="text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 min-w-[220px] focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+              <select name="dosen_id" required class="text-xs rounded-xl border border-slate-300 bg-white px-3 py-2 min-w-[200px] focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
                 @foreach($dosens ?? [] as $dsn)
                   @php $usedQuota = $dsn->students_count ?? 0; @endphp
                   <option value="{{ $dsn->id }}" {{ $f1App->dosen_id === $dsn->id ? 'selected' : '' }} {{ $usedQuota >= 7 && $f1App->dosen_id !== $dsn->id ? 'disabled' : '' }}>
@@ -146,7 +132,7 @@
               </select>
               <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
                 <span class="material-symbols-outlined text-[16px]">send</span>
-                <span>{{ $isRevision ? 'Plot Ulang & Teruskan ke KPS' : 'Plot & Teruskan ke KPS' }}</span>
+                <span>{{ $isRevision ? 'Plot Ulang' : 'Plot ke KPS' }}</span>
               </button>
             </form>
           @endif
@@ -160,8 +146,8 @@
         @endif
       </div>
     @empty
-      <div class="p-6 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
-        Belum ada pengajuan rekomendasi dosen pembimbing (Form F1) dari mahasiswa jurusan {{ $admin?->effective_jurusan ?? 'TIK' }}.
+      <div class="p-5 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-400">
+        Belum ada pengajuan Form F1.
       </div>
     @endforelse
   </div>
@@ -175,10 +161,7 @@
 @endphp
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
   <div class="flex items-center justify-between gap-4 mb-4">
-    <div>
-      <h2 class="text-base font-bold font-heading text-slate-800">Pengajuan Tempat PKL &amp; Surat Pengantar</h2>
-      <p class="text-xs text-slate-500">Setujui tempat PKL mahasiswa untuk menerbitkan Surat Pengantar resmi.</p>
-    </div>
+    <h2 class="text-base font-bold font-heading text-slate-800">Surat Pengantar &amp; Tempat PKL</h2>
   </div>
 
   <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -333,8 +316,7 @@
   <!-- Modal Forward -->
   <div id="modal-forward-{{ $sp->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 text-left shadow-2xl border border-slate-200">
-      <h3 class="text-sm font-bold text-slate-900 mb-1">Forward ke Mitra Terdaftar</h3>
-      <p class="text-xs text-slate-500 mb-3">Hubungkan penempatan <strong>{{ $sp->mahasiswa->name }}</strong> ke akun mitra industri resmi.</p>
+      <h3 class="text-sm font-bold text-slate-900 mb-3">Forward ke Mitra Terdaftar</h3>
       <form method="POST" action="{{ route('admin.pengajuan.forward', $sp->id) }}">
         @csrf
         <input type="hidden" name="redirect_tab" value="surat">
@@ -359,8 +341,7 @@
   <!-- Modal Tolak -->
   <div id="modal-tolak-{{ $sp->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 text-left shadow-2xl border border-slate-200">
-      <h3 class="text-sm font-bold text-slate-900 mb-1">Tolak Pengajuan</h3>
-      <p class="text-xs text-slate-500 mb-3">Masukkan catatan penolakan untuk <strong>{{ $sp->mahasiswa->name }}</strong>.</p>
+      <h3 class="text-sm font-bold text-slate-900 mb-3">Tolak Pengajuan — {{ $sp->mahasiswa->name }}</h3>
       <form method="POST" action="{{ route('admin.surat.tolak', $sp->id) }}">
         @csrf
         <div class="mb-4">
@@ -377,8 +358,7 @@
   <!-- Modal Reset Draft -->
   <div id="modal-reset-draft-{{ $sp->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 text-left shadow-2xl border border-slate-200">
-      <h3 class="text-sm font-bold text-slate-900 mb-1">Kembalikan ke Draft</h3>
-      <p class="text-xs text-slate-500 mb-3">Buka kunci form <strong>{{ $sp->mahasiswa->name }}</strong> agar dapat mengajukan perusahaan baru.</p>
+      <h3 class="text-sm font-bold text-slate-900 mb-3">Reset ke Draft — {{ $sp->mahasiswa->name }}</h3>
       <form method="POST" action="{{ route('admin.pengajuan.reset-draft', $sp->id) }}">
         @csrf
         <div class="mb-4">
@@ -401,10 +381,7 @@
 @endphp
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-    <div>
-      <h2 class="text-base font-bold font-heading text-slate-800">Daftar &amp; Verifikasi Mitra Industri (DUDI)</h2>
-      <p class="text-xs text-slate-500">Password default seluruh akun DUDI adalah <code class="font-bold text-[#0056B3] bg-blue-50 px-1.5 py-0.5 rounded">password123</code>.</p>
-    </div>
+    <h2 class="text-base font-bold font-heading text-slate-800">Mitra Industri (DUDI)</h2>
     <button type="button" onclick="document.getElementById('modal-add-industri-admin').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors self-start sm:self-auto">
       <span class="material-symbols-outlined text-[16px]">add_business</span>
       <span>Tambah Mitra</span>
@@ -574,8 +551,7 @@
   @if($ind->status_verifikasi !== 'acc')
     <div id="modal-accept-ind-{{ $ind->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-lg w-full p-5 text-left shadow-2xl border border-slate-200">
-        <h3 class="text-sm font-bold text-slate-900 mb-1">Verifikasi &amp; Accept Perusahaan</h3>
-        <p class="text-xs text-slate-500 mb-3">Pastikan data valid sebelum diaktifkan dan dibuatkan akun DUDI.</p>
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Verifikasi &amp; Accept Perusahaan</h3>
         <form method="POST" action="{{ route('admin.industri.acc', $ind->id) }}" class="space-y-3">
           @csrf
           <div>
@@ -645,8 +621,7 @@
 
     <div id="modal-reject-ind-{{ $ind->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-md w-full p-5 text-left shadow-2xl border border-slate-200">
-        <h3 class="text-sm font-bold text-slate-900 mb-1">Tolak Perusahaan</h3>
-        <p class="text-xs text-slate-500 mb-3">Berikan alasan penolakan untuk <strong>{{ $ind->nama_perusahaan }}</strong>.</p>
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Tolak — {{ $ind->nama_perusahaan }}</h3>
         <form method="POST" action="{{ route('admin.industri.reject', $ind->id) }}">
           @csrf
           <div class="mb-4">
@@ -711,10 +686,7 @@
   <!-- Tabel Mahasiswa -->
   <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-      <div>
-        <h3 class="text-base font-bold font-heading text-slate-800">Daftar Mahasiswa Prodi {{ $admin?->effective_jurusan ?? 'TIK' }} ({{ $mahasiswas->count() }})</h3>
-        <p class="text-xs text-slate-500">Kelola data mahasiswa, pantau nilai &amp; grade PKL, atau cetak / export PDF daftar mahasiswa per prodi.</p>
-      </div>
+      <h3 class="text-base font-bold font-heading text-slate-800">Mahasiswa Prodi {{ $admin?->effective_jurusan ?? 'TIK' }} ({{ $mahasiswas->count() }})</h3>
       <div class="flex items-center gap-2 flex-wrap">
         <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
@@ -724,7 +696,7 @@
         <a href="{{ route('admin.mahasiswa.cetak-nilai', ['autoprint' => 1]) }}" target="_blank"
            class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
           <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-          <span>Export PDF Nilai &amp; Grade</span>
+          <span>Export PDF Nilai</span>
         </a>
       </div>
     </div>
@@ -974,10 +946,7 @@
 @if($tab === 'users')
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-    <div>
-      <h2 class="text-base font-bold font-heading text-slate-800">Kredensial &amp; Reset Password</h2>
-      <p class="text-xs text-slate-500">Reset password akun pengguna ke <code class="font-bold text-slate-700">password123</code>.</p>
-    </div>
+    <h2 class="text-base font-bold font-heading text-slate-800">Akun &amp; Reset Password</h2>
 
     <form method="GET" action="{{ route('dashboard.admin') }}" class="flex items-center gap-2">
       <input type="hidden" name="tab" value="users">

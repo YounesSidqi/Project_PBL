@@ -6,10 +6,35 @@
   <title>Rekapitulasi &amp; Arsip Nilai Magang PKL - JTIK PNJ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
     @media print {
-      body { background: white !important; padding: 0 !important; }
+      html, body {
+        display: block !important;
+        min-height: auto !important;
+        height: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
-      .print-shadow-none { box-shadow: none !important; border: none !important; }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      table { page-break-inside: auto; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
     }
   </style>
 </head>

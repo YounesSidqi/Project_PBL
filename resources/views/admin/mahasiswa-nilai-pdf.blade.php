@@ -13,6 +13,9 @@
     }
     @media print {
       html, body {
+        display: block !important;
+        min-height: auto !important;
+        height: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -27,15 +30,19 @@
         border: none !important;
         padding: 0 !important;
         max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
       }
-      thead {
-        display: table-header-group;
-      }
-      tr {
+      table { page-break-inside: auto; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+      tr, .signature-block {
+        break-inside: avoid;
         page-break-inside: avoid;
       }
-      .signature-block {
-        page-break-inside: avoid;
+      h1, h2, h3, h4 {
+        break-after: avoid;
+        page-break-after: avoid;
       }
     }
   </style>

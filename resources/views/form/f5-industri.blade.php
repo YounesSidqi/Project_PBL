@@ -8,10 +8,7 @@
 @section('content')
 <!-- Header -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div>
-    <h2 class="text-xl font-bold font-heading text-slate-900">Form F5: Evaluasi Kinerja Industri</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Penilaian Kriteria Unjuk Kerja (KUK) mahasiswa oleh pembimbing lapangan (bobot 40%).</p>
-  </div>
+  <h2 class="text-xl font-bold font-heading text-slate-900">Form F5: Evaluasi Industri (40%)</h2>
 
   <div class="flex items-center gap-2">
     <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">

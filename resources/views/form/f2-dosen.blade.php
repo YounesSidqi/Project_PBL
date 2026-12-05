@@ -46,12 +46,9 @@
 <!-- Kanban Matriks Kompetensi F2 -->
 <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-card space-y-4">
   <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-    <div>
-      <h2 class="text-base sm:text-lg font-bold font-heading text-slate-800">Capaian Tugas Industri (Form F2)</h2>
-      <p class="text-xs text-slate-500">Pemantauan penyelesaian modul tugas mahasiswa di tempat PKL.</p>
-    </div>
+    <h2 class="text-base sm:text-lg font-bold font-heading text-slate-800">Capaian Tugas Industri (Form F2)</h2>
     <span class="text-xs font-bold px-2.5 py-1 bg-teal-50 text-[#02796B] rounded-lg">
-      {{ $tasksDone->count() }} Selesai / {{ $allTasks->count() }} Total
+      {{ $tasksDone->count() }} / {{ $allTasks->count() }} Selesai
     </span>
   </div>
 

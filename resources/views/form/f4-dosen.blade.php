@@ -8,10 +8,7 @@
 @section('content')
 <!-- Header -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div>
-    <h2 class="text-xl font-bold font-heading text-slate-900">Form F4: Buku Bimbingan Akademik</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Kelola pengajuan tanggal pertemuan, catatan &amp; foto dokumentasi bimbingan (Pengajuan → Pending → Berjalan → Selesai).</p>
-  </div>
+  <h2 class="text-xl font-bold font-heading text-slate-900">Form F4: Buku Bimbingan</h2>
 
   @if($selectedPengajuan)
     <div class="flex items-center gap-2">

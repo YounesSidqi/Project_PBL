@@ -424,9 +424,6 @@
               </span>
               <div class="min-w-0 flex-1">
                 <span class="truncate block font-semibold">{{ $item['label'] }}</span>
-                @if(!empty($item['sublabel']))
-                  <span class="truncate block text-[10px] text-slate-400">{{ $item['sublabel'] }}</span>
-                @endif
               </div>
               <span class="material-symbols-outlined text-[15px] text-slate-400 shrink-0">lock</span>
             </div>
@@ -446,11 +443,6 @@
 
               <div class="min-w-0 flex-1">
                 <span class="truncate block font-semibold leading-snug">{{ $item['label'] }}</span>
-                @if(!empty($item['sublabel']))
-                  <span class="truncate block text-[10px] leading-tight mt-0.5 {{ $isSelected ? 'text-blue-100' : 'text-slate-400 group-hover:text-slate-500' }}">
-                    {{ $item['sublabel'] }}
-                  </span>
-                @endif
               </div>
 
               @if(!empty($item['badge']))

@@ -30,10 +30,7 @@
 <!-- Kanban Matriks Tugas F2 -->
 <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-card space-y-4">
   <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-    <div>
-      <h2 class="text-base sm:text-lg font-bold font-heading text-slate-800">Matriks Tugas &amp; Target Kompetensi (Form F2)</h2>
-      <p class="text-xs text-slate-500">Daftar spesifikasi tugas dari Pembimbing Industri.</p>
-    </div>
+    <h2 class="text-base sm:text-lg font-bold font-heading text-slate-800">Matriks Tugas (Form F2)</h2>
     <span class="text-xs font-bold px-2.5 py-1 bg-blue-50 text-[#0056B3] rounded-lg">
       {{ $allTasks->count() }} Modul
     </span>

@@ -82,10 +82,7 @@
 <div id="tab-content-plotting" class="kps-tab-pane space-y-5">
   <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-card space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-      <div>
-        <h3 class="text-base sm:text-lg font-bold font-heading text-slate-800">Approval Hasil Plotting Dosen Pembimbing (Form F1)</h3>
-        <p class="text-xs text-slate-500">Periksa hasil plotting dosen pembimbing dari Admin Jurusan. Klik <strong>Approve</strong> untuk mengesahkan atau <strong>Revisi</strong> untuk mengembalikan ke Admin beserta catatan revisi.</p>
-      </div>
+      <h3 class="text-base font-bold font-heading text-slate-800">Approval Plotting Dosen (Form F1)</h3>
     </div>
 
     <div class="space-y-3">
@@ -152,8 +149,8 @@
           </div>
         </div>
       @empty
-        <div class="p-6 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
-          Tidak ada hasil plotting Admin yang menunggu approval KPS saat ini.
+        <div class="p-5 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-400">
+          Belum ada pengajuan yang menunggu approval.
         </div>
       @endforelse
     </div>
@@ -216,10 +213,7 @@
 <div id="tab-content-langsung" class="kps-tab-pane hidden space-y-5">
   <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-card space-y-5">
     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-      <div>
-        <h3 class="text-base sm:text-lg font-bold font-heading text-slate-800">Plotting Langsung Mahasiswa</h3>
-        <p class="text-xs text-slate-500">Tetapkan dosen pembimbing secara langsung bagi mahasiswa yang belum terplot.</p>
-      </div>
+      <h3 class="text-base font-bold font-heading text-slate-800">Plotting Langsung</h3>
       <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0056B3] font-bold text-xs">
         {{ count($unassignedStudents) }} Belum Terplot
       </span>
@@ -290,11 +284,8 @@
 <div id="tab-content-kuota" class="kps-tab-pane hidden space-y-5">
   <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-card space-y-5">
     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-      <div>
-        <h3 class="text-base sm:text-lg font-bold font-heading text-slate-800">Distribusi Kuota Dosen Pembimbing</h3>
-        <p class="text-xs text-slate-500">Kapasitas maksimal 7 mahasiswa per dosen.</p>
-      </div>
-      <span class="text-xs px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">{{ $totalDosen }} Dosen</span>
+      <h3 class="text-base font-bold font-heading text-slate-800">Distribusi Kuota Dosen</h3>
+      <span class="text-xs px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">{{ $totalDosen }} Dosen • Maks. 7/Dosen</span>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">

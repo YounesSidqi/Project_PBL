@@ -8,10 +8,7 @@
 @section('content')
 <!-- Header -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div>
-    <h2 class="text-xl font-bold font-heading text-slate-900">Form F6: Evaluasi Akademik Dosen</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Penilaian Kriteria Unjuk Kerja (KUK) laporan, presentasi, dan bimbingan mahasiswa (bobot 60%).</p>
-  </div>
+  <h2 class="text-xl font-bold font-heading text-slate-900">Form F6: Evaluasi Akademik (60%)</h2>
 
   <div class="flex items-center gap-2">
     @if($selectedPengajuan && $evalF6)

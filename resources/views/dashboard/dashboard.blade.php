@@ -63,7 +63,7 @@
         </span>
       </div>
       <p class="text-blue-100 text-xs mt-1">
-        {{ Auth::user()->prodi ?? 'D4 Teknik Informatika' }} • Jurusan Teknik Informatika &amp; Komputer PNJ
+        {{ Auth::user()->prodi ?? 'D4 Teknik Informatika' }}
       </p>
     </div>
   </div>
@@ -286,7 +286,7 @@
                 @endif
               </p>
             @endif
-            <p class="text-[11px] text-emerald-700 mt-0.5">Surat pengantar telah diterbitkan oleh Admin. Silakan lanjut ke tahap Pengajuan Perusahaan.</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5">Surat pengantar terbit. Lanjut ke tahap pengajuan perusahaan.</p>
           </div>
 
           <a href="{{ route('dokumen.surat-pengantar', $pengajuanAktif->id) }}" target="_blank" class="bg-[#0056B3] hover:bg-[#00428A] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shrink-0 self-start sm:self-center">
@@ -301,7 +301,6 @@
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse mt-1 shrink-0"></span>
             <div>
               <p class="text-xs font-bold text-amber-900">Permohonan Surat Pengantar Sedang Diproses Admin</p>
-              <p class="text-[11px] text-amber-800 mt-0.5">Data pengajuan Anda sudah masuk antrean verifikasi. Tahap pengajuan perusahaan akan terbuka otomatis setelah surat diterbitkan.</p>
             </div>
           </div>
 
@@ -343,10 +342,7 @@
         @endif
 
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <p class="text-xs font-bold text-slate-800">Mulai Persiapan PKL Anda di Sini</p>
-            <p class="text-xs text-slate-500">Ajukan permohonan Surat Pengantar PKL dengan melengkapi formulir data mahasiswa untuk diverifikasi oleh Admin Jurusan.</p>
-          </div>
+          <p class="text-xs font-semibold text-slate-600">Lengkapi formulir pengajuan surat pengantar untuk diverifikasi Admin.</p>
 
           <button type="button" onclick="openModalSuratPengantar()" class="px-4 py-2.5 rounded-xl bg-[#0056B3] hover:bg-[#00428A] text-white font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 self-start sm:self-center shadow-sm">
             <span class="material-symbols-outlined text-[17px]">send</span>
@@ -370,7 +366,7 @@
               {{ $hasIndustri ? $pengajuanAktif->industri->nama_perusahaan : 'Belum Mengajukan Perusahaan' }}
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              {{ $hasIndustri ? ($pengajuanAktif->industri->bidang_usaha ?: 'Mitra Industri PKL') : 'Daftarkan perusahaan tempat Anda melaksanakan PKL untuk diverifikasi Admin.' }}
+              {{ $hasIndustri ? ($pengajuanAktif->industri->bidang_usaha ?: 'Mitra Industri PKL') : 'Daftarkan perusahaan tempat PKL Anda.' }}
             </p>
             @if($hasIndustri && $pengajuanAktif->industri->alamat)
               <p class="text-[11px] text-slate-400 mt-0.5">
@@ -411,10 +407,7 @@
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-              <div>
-                <p class="text-xs font-bold text-amber-900">Menunggu Verifikasi Perusahaan oleh Admin</p>
-                <p class="text-[11px] text-amber-700">Tahap pemilihan dosen pembimbing akan terbuka setelah perusahaan disetujui Admin.</p>
-              </div>
+              <p class="text-xs font-bold text-amber-900">Menunggu Verifikasi Perusahaan oleh Admin</p>
             </div>
           </div>
         @else

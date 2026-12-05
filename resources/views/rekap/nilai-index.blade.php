@@ -8,27 +8,22 @@
 @section('content')
 <!-- Header -->
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-  <div>
-    <h1 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-900">Rekap &amp; Arsip Nilai Magang (PKL)</h1>
-    <p class="text-xs text-slate-500 mt-0.5">
-      Penyimpanan historis permanen nilai F5 (40%), F6 (60%), dan hasil Fuzzy Sugeno per periode, kelas, dan mahasiswa untuk evaluasi semester berikutnya.
-    </p>
-  </div>
+  <h1 class="text-xl sm:text-2xl font-extrabold font-heading text-slate-900">Rekap &amp; Arsip Nilai PKL</h1>
 
   <div class="flex items-center gap-2 flex-wrap self-start lg:self-auto">
     @if(in_array($user->role, ['admin', 'kps'], true))
       <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank" class="h-9 px-3.5 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
         <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-        <span>Print / PDF Mahasiswa Prodi {{ $user->role === 'admin' ? $user->effective_jurusan : '' }}</span>
+        <span>PDF Prodi {{ $user->role === 'admin' ? $user->effective_jurusan : '' }}</span>
       </a>
     @endif
     <a href="{{ route('rekap.nilai.export_csv', request()->query()) }}" class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
       <span class="material-symbols-outlined text-[16px]">download</span>
-      <span>Ekspor CSV (Excel)</span>
+      <span>Ekspor CSV</span>
     </a>
     <a href="{{ route('rekap.nilai.cetak', request()->query()) }}" target="_blank" class="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
       <span class="material-symbols-outlined text-[16px]">print</span>
-      <span>Cetak / Unduh PDF Arsip</span>
+      <span>Cetak / PDF</span>
     </a>
   </div>
 </div>
@@ -87,8 +82,7 @@
 <!-- Distribusi Grade -->
 <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
   <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Distribusi Grade Keseluruhan</span>
-    <span class="text-[11px] text-slate-400">A (81–100) • A- (76–80,9) • B+ (72–75,9) • B (68–71,9) • B- (64–67,9) • C+ (60–63,9) • C (56–59,9) • D (41–55,9) • E (01–40,9)</span>
+    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Distribusi Grade</span>
   </div>
   <div class="grid grid-cols-3 sm:grid-cols-9 gap-2">
     @foreach($summary['grade_distribution'] as $gradeKey => $gradeCount)
