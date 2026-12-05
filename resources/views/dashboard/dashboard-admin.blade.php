@@ -109,7 +109,7 @@
               @endif
             </div>
             <p class="text-xs text-slate-600">
-              <strong>{{ $f1App->company_name ?? 'Instansi PKL' }}</strong> — {{ $f1App->internship_title ?? '-' }}
+              <strong>{{ $f1App->company_name ?? 'Instansi PKL' }}</strong>
             </p>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
               <span>Usulan: <strong class="text-slate-700">{{ $recDosen->name ?? '-' }}</strong></span>
