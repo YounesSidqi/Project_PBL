@@ -17,10 +17,17 @@
     </p>
   </div>
 
-  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-[#0056B3] border border-blue-200 text-xs font-bold self-start sm:self-auto">
-    <span class="material-symbols-outlined text-[16px]">verified_user</span>
-    <span>Admin {{ $admin?->effective_jurusan ?? 'JTIK' }} PNJ</span>
-  </span>
+  <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+    <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
+       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors">
+      <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+      <span>Print / Export PDF Nilai Prodi {{ $admin?->effective_jurusan ?? 'TIK' }}</span>
+    </a>
+    <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-[#0056B3] border border-blue-200 text-xs font-bold">
+      <span class="material-symbols-outlined text-[16px]">verified_user</span>
+      <span>Admin {{ $admin?->effective_jurusan ?? 'JTIK' }} PNJ</span>
+    </span>
+  </div>
 </div>
 
 <!-- Stats Row -->
@@ -703,10 +710,22 @@
 
   <!-- Tabel Mahasiswa -->
   <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div>
-        <h3 class="text-base font-bold font-heading text-slate-800">Daftar Mahasiswa ({{ $mahasiswas->count() }})</h3>
-        <p class="text-xs text-slate-500">Edit data mahasiswa, ubah status pengajuan, atau hapus tempat PKL.</p>
+        <h3 class="text-base font-bold font-heading text-slate-800">Daftar Mahasiswa Prodi {{ $admin?->effective_jurusan ?? 'TIK' }} ({{ $mahasiswas->count() }})</h3>
+        <p class="text-xs text-slate-500">Kelola data mahasiswa, pantau nilai &amp; grade PKL, atau cetak / export PDF daftar mahasiswa per prodi.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
+           class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">print</span>
+          <span>Print</span>
+        </a>
+        <a href="{{ route('admin.mahasiswa.cetak-nilai', ['autoprint' => 1]) }}" target="_blank"
+           class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+          <span>Export PDF Nilai &amp; Grade</span>
+        </a>
       </div>
     </div>
 
@@ -715,15 +734,30 @@
         <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase border-b border-slate-200">
           <tr>
             <th class="py-3 px-4">Mahasiswa</th>
-            <th class="py-3 px-4">Prodi &amp; Kontak</th>
+            <th class="py-3 px-4">Prodi &amp; Kelas</th>
             <th class="py-3 px-4">Dosen Pembimbing</th>
             <th class="py-3 px-4">Tempat PKL &amp; Status</th>
+            <th class="py-3 px-4 text-center">Nilai &amp; Grade</th>
             <th class="py-3 px-4 text-right">Aksi</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 font-medium">
           @foreach($mahasiswas as $m)
-          @php $pmAktif = $m->pengajuanMagangAktif; @endphp
+          @php
+            $pmAktif = $m->pengajuanMagangAktif;
+            $arsipAktif = $pmAktif?->arsipNilai;
+            $mhsNilaiF5 = $pmAktif?->evaluasiF5?->rata_rata_f5 ?? $arsipAktif?->total_f5;
+            $mhsNilaiF6 = $pmAktif?->evaluasiF6?->rata_rata_f6 ?? $arsipAktif?->total_f6;
+            $mhsNilaiAkhir = $pmAktif?->fuzzy_percentage ?? $pmAktif?->fuzzy_score_num ?? $arsipAktif?->fuzzy_score_num;
+            $mhsGrade = $pmAktif?->grade ?? $arsipAktif?->grade_akhir;
+            $mhsGradeBadge = match (true) {
+              $mhsGrade === null => 'bg-slate-100 text-slate-500 border-slate-200',
+              in_array($mhsGrade, ['A', 'A-'], true) => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+              in_array($mhsGrade, ['B+', 'B', 'B-'], true) => 'bg-blue-50 text-[#0056B3] border-blue-200',
+              in_array($mhsGrade, ['C+', 'C'], true) => 'bg-amber-50 text-amber-800 border-amber-200',
+              default => 'bg-rose-50 text-rose-700 border-rose-200',
+            };
+          @endphp
           <tr class="hover:bg-slate-50/70 transition-colors">
             <td class="py-3 px-4 font-bold text-slate-900">
               <div>{{ $m->name }}</div>
@@ -731,7 +765,9 @@
             </td>
             <td class="py-3 px-4">
               <div class="text-slate-800">{{ $m->prodi }}</div>
-              <div class="text-slate-400 text-[11px]">{{ $m->email }}</div>
+              <div class="text-slate-400 text-[11px]">
+                {{ $m->kelas ?: '-' }}@if($m->angkatan) • Angk. {{ $m->angkatan }}@endif • {{ $m->email }}
+              </div>
             </td>
             <td class="py-3 px-4">
               @if($m->dosen)
@@ -743,8 +779,11 @@
             <td class="py-3 px-4">
               @if($pmAktif && $pmAktif->industri)
                 <div class="text-[#0056B3] font-bold">{{ $pmAktif->industri->nama_perusahaan }}</div>
-                <div class="flex items-center gap-1.5 mt-0.5">
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   <span class="text-[11px] text-slate-500">{{ $pmAktif->posisi_magang ?: 'Intern' }}</span>
+                  @if($pmAktif->periode_magang)
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[#0056B3]">{{ $pmAktif->periode_magang }}</span>
+                  @endif
                   @if($pmAktif->status_surat_pengantar === 'diterbitkan')
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Terbit</span>
                   @elseif($pmAktif->status_surat_pengantar === 'pending')
@@ -757,6 +796,19 @@
                 </div>
               @else
                 <span class="text-slate-400">Belum Ada</span>
+              @endif
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              @if($mhsNilaiAkhir !== null || $mhsGrade !== null)
+                <div class="inline-flex items-center gap-1.5">
+                  <span class="font-mono font-extrabold text-slate-900">{{ $mhsNilaiAkhir !== null ? number_format((float) $mhsNilaiAkhir, 1) : '-' }}</span>
+                  <span class="px-2 py-0.5 rounded-md border font-extrabold text-[11px] {{ $mhsGradeBadge }}">{{ $mhsGrade ?? '-' }}</span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono">
+                  F5: {{ $mhsNilaiF5 !== null ? number_format((float) $mhsNilaiF5, 1) : '-' }} • F6: {{ $mhsNilaiF6 !== null ? number_format((float) $mhsNilaiF6, 1) : '-' }}
+                </div>
+              @else
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Belum Dinilai</span>
               @endif
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap">

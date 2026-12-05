@@ -142,6 +142,15 @@
       'badgeClass' => '',
     ],
     [
+      'id' => 'admin_cetak_nilai',
+      'label' => 'Print / PDF Nilai Prodi',
+      'sublabel' => 'Daftar mahasiswa, nilai & grade prodi',
+      'icon' => 'picture_as_pdf',
+      'route' => route('admin.mahasiswa.cetak-nilai'),
+      'badge' => ($user && $user->effective_jurusan ? $user->effective_jurusan : null),
+      'badgeClass' => 'bg-blue-100 text-[#0056B3] font-bold',
+    ],
+    [
       'id' => 'admin_users',
       'label' => 'Akun & Reset Password',
       'sublabel' => 'Manajemen kredensial pengguna',

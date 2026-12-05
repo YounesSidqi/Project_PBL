@@ -58,6 +58,7 @@ Route::get('/dashboard', function (Request $request) {
 // 1. Dashboard Admin Jurusan TIK PNJ (PRD 5.1 & 7.1, 7.3, 10.1)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard/admin', [AdminController::class, 'index'])->name('dashboard.admin');
+    Route::get('/admin/mahasiswa/cetak-nilai', [AdminController::class, 'cetakDaftarMahasiswaNilai'])->name('admin.mahasiswa.cetak-nilai');
     Route::post('/admin/mahasiswa', [AdminController::class, 'storeMahasiswa'])->name('admin.mahasiswa.store');
     Route::post('/admin/mahasiswa/import', [AdminController::class, 'importMahasiswa'])->name('admin.mahasiswa.import');
     Route::put('/admin/mahasiswa/{mahasiswa}', [AdminController::class, 'updateMahasiswa'])->name('admin.mahasiswa.update');

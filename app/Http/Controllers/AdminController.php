@@ -6,12 +6,14 @@ use App\Models\F1Application;
 use App\Models\Industri;
 use App\Models\PengajuanMagang;
 use App\Models\User;
+use App\Services\FuzzyScoringService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class AdminController extends Controller
 {
@@ -73,7 +75,15 @@ class AdminController extends Controller
         // 1. Data Mahasiswa (Hanya dari jurusan yang sama dengan Admin)
         $mahasiswas = User::where('role', 'mahasiswa')
             ->sameJurusan($admin)
-            ->with(['dosen', 'latestF1Application.dosen', 'latestF1Application.recommendedDosen', 'pengajuanMagangAktif.industri'])
+            ->with([
+                'dosen',
+                'latestF1Application.dosen',
+                'latestF1Application.recommendedDosen',
+                'pengajuanMagangAktif.industri',
+                'pengajuanMagangAktif.evaluasiF5',
+                'pengajuanMagangAktif.evaluasiF6',
+                'pengajuanMagangAktif.arsipNilai',
+            ])
             ->orderBy('identifier', 'asc')
             ->get();
 
@@ -927,5 +937,160 @@ class AdminController extends Controller
 
         return redirect()->to(route('dashboard.admin', ['tab' => 'industri']))
             ->with('info', "Data perusahaan \"{$nama}\" beserta penempatan PKL terkait berhasil dihapus.");
+    }
+
+    /**
+     * Halaman Cetak / Export PDF Daftar Mahasiswa PKL per Prodi lengkap dengan Nilai & Grade.
+     * Terisolasi ketat sesuai Prodi Admin yang sedang login (TI / TMJ / TMD / RKS).
+     */
+    public function cetakDaftarMahasiswaNilai(Request $request): View
+    {
+        /** @var User|null $actor */
+        $actor = Auth::user();
+
+        if (! $actor || ! in_array($actor->role, ['admin', 'kps'], true)) {
+            abort(403, 'Halaman cetak daftar mahasiswa & nilai per prodi hanya dapat diakses oleh Admin Prodi atau KPS.');
+        }
+
+        // Admin dikunci ketat ke Prodi/Jurusan miliknya; KPS dapat memilih prodi via query string.
+        $requestedProdi = strtoupper(trim((string) $request->query('prodi', '')));
+        if ($actor->role === 'admin') {
+            $prodiCode = $actor->effective_jurusan ?? 'TI';
+        } else {
+            $prodiCode = in_array($requestedProdi, User::JURUSAN_LIST, true)
+                ? $requestedProdi
+                : ($actor->effective_jurusan ?? 'TI');
+        }
+
+        $prodiLabel = User::PRODI_LABELS[$prodiCode] ?? $prodiCode;
+
+        $filters = [
+            'prodi' => $prodiCode,
+            'periode' => (string) $request->query('periode', ''),
+            'kelas' => (string) $request->query('kelas', ''),
+            'angkatan' => (string) $request->query('angkatan', ''),
+            'status_nilai' => in_array($request->query('status_nilai'), ['sudah_dinilai', 'belum_dinilai'], true)
+                ? (string) $request->query('status_nilai')
+                : '',
+        ];
+
+        $allStudents = User::where('role', 'mahasiswa')
+            ->where('jurusan', $prodiCode)
+            ->with([
+                'dosen',
+                'pengajuanMagangAktif.industri',
+                'pengajuanMagangAktif.dosen',
+                'pengajuanMagangAktif.evaluasiF5',
+                'pengajuanMagangAktif.evaluasiF6',
+                'pengajuanMagangAktif.arsipNilai',
+            ])
+            ->orderBy('kelas', 'asc')
+            ->orderBy('identifier', 'asc')
+            ->get();
+
+        $allRows = $allStudents->map(function (User $student) use ($prodiLabel): array {
+            $pengajuan = $student->pengajuanMagangAktif;
+            $arsip = $pengajuan?->arsipNilai;
+            $f5 = $pengajuan?->evaluasiF5;
+            $f6 = $pengajuan?->evaluasiF6;
+
+            $nilaiF5 = $f5?->rata_rata_f5 ?? $arsip?->total_f5;
+            $nilaiF6 = $f6?->rata_rata_f6 ?? $arsip?->total_f6;
+            $nilaiAkhir = $pengajuan?->fuzzy_percentage
+                ?? $pengajuan?->fuzzy_score_num
+                ?? $arsip?->fuzzy_score_num;
+
+            $grade = $pengajuan?->grade ?? $arsip?->grade_akhir;
+            if ($grade === null && $nilaiAkhir !== null) {
+                $grade = FuzzyScoringService::resolveGrade((float) $nilaiAkhir);
+            }
+
+            $isGraded = $nilaiAkhir !== null || $grade !== null;
+            $isLulus = $grade !== null && ! in_array($grade, ['D', 'E'], true);
+
+            return [
+                'student' => $student,
+                'nim' => $student->identifier ?: '-',
+                'name' => $student->name,
+                'kelas' => $student->kelas ?: '-',
+                'angkatan' => $student->angkatan ?: '-',
+                'prodi' => $student->prodi ?: $prodiLabel,
+                'periode_magang' => $pengajuan?->periode_magang ?? $arsip?->periode_magang ?? '-',
+                'nama_perusahaan' => $pengajuan?->nama_perusahaan ?? $arsip?->nama_perusahaan ?? '-',
+                'nama_dosen' => $student->dosen?->name ?? $pengajuan?->dosen?->name ?? $arsip?->nama_dosen ?? '-',
+                'nilai_f5' => $nilaiF5 !== null ? round((float) $nilaiF5, 1) : null,
+                'nilai_f6' => $nilaiF6 !== null ? round((float) $nilaiF6, 1) : null,
+                'nilai_akhir' => $nilaiAkhir !== null ? round((float) $nilaiAkhir, 1) : null,
+                'nilai_akhir_label' => $pengajuan?->nilai_akhir_fuzzy ?? $arsip?->nilai_akhir_fuzzy,
+                'grade' => $grade,
+                'is_graded' => $isGraded,
+                'is_lulus' => $isLulus,
+                'status_kelulusan' => ! $isGraded ? 'Belum Dinilai' : ($isLulus ? 'Lulus' : 'Tidak Lulus'),
+            ];
+        });
+
+        $periodeOptions = collect(PengajuanMagang::PERIODE_LIST)
+            ->merge($allRows->pluck('periode_magang')->filter(fn (string $v): bool => $v !== '-'))
+            ->unique()
+            ->values();
+
+        $kelasOptions = $allRows
+            ->pluck('kelas')
+            ->filter(fn (string $v): bool => $v !== '-')
+            ->unique()
+            ->sort()
+            ->values();
+
+        $angkatanOptions = $allRows
+            ->pluck('angkatan')
+            ->filter(fn (string $v): bool => $v !== '-')
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        $rows = $allRows
+            ->when($filters['periode'] !== '', fn ($c) => $c->where('periode_magang', $filters['periode']))
+            ->when($filters['kelas'] !== '', fn ($c) => $c->where('kelas', $filters['kelas']))
+            ->when($filters['angkatan'] !== '', fn ($c) => $c->where('angkatan', $filters['angkatan']))
+            ->when($filters['status_nilai'] === 'sudah_dinilai', fn ($c) => $c->where('is_graded', true))
+            ->when($filters['status_nilai'] === 'belum_dinilai', fn ($c) => $c->where('is_graded', false))
+            ->values();
+
+        $gradedRows = $rows->where('is_graded', true);
+        $f5Rows = $rows->filter(fn (array $row): bool => $row['nilai_f5'] !== null);
+        $f6Rows = $rows->filter(fn (array $row): bool => $row['nilai_f6'] !== null);
+        $lulusCount = $gradedRows->where('is_lulus', true)->count();
+
+        $gradeDistribution = [];
+        foreach (['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'D', 'E'] as $g) {
+            $gradeDistribution[$g] = $rows->where('grade', $g)->count();
+        }
+
+        $summary = [
+            'total_mahasiswa' => $rows->count(),
+            'sudah_dinilai' => $gradedRows->count(),
+            'belum_dinilai' => $rows->where('is_graded', false)->count(),
+            'avg_f5' => $f5Rows->isNotEmpty() ? round((float) $f5Rows->avg('nilai_f5'), 1) : 0.0,
+            'avg_f6' => $f6Rows->isNotEmpty() ? round((float) $f6Rows->avg('nilai_f6'), 1) : 0.0,
+            'avg_nilai_akhir' => $gradedRows->isNotEmpty() ? round((float) $gradedRows->avg('nilai_akhir'), 1) : 0.0,
+            'jumlah_lulus' => $lulusCount,
+            'persen_lulus' => $gradedRows->isNotEmpty() ? round(($lulusCount / $gradedRows->count()) * 100, 1) : 0.0,
+            'grade_distribution' => $gradeDistribution,
+        ];
+
+        $autoPrint = $request->boolean('autoprint');
+
+        return view('admin.mahasiswa-nilai-pdf', compact(
+            'actor',
+            'prodiCode',
+            'prodiLabel',
+            'filters',
+            'rows',
+            'summary',
+            'periodeOptions',
+            'kelasOptions',
+            'angkatanOptions',
+            'autoPrint'
+        ));
     }
 }

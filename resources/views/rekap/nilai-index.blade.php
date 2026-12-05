@@ -16,13 +16,19 @@
   </div>
 
   <div class="flex items-center gap-2 flex-wrap self-start lg:self-auto">
+    @if(in_array($user->role, ['admin', 'kps'], true))
+      <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank" class="h-9 px-3.5 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
+        <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+        <span>Print / PDF Mahasiswa Prodi {{ $user->role === 'admin' ? $user->effective_jurusan : '' }}</span>
+      </a>
+    @endif
     <a href="{{ route('rekap.nilai.export_csv', request()->query()) }}" class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
       <span class="material-symbols-outlined text-[16px]">download</span>
       <span>Ekspor CSV (Excel)</span>
     </a>
     <a href="{{ route('rekap.nilai.cetak', request()->query()) }}" target="_blank" class="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
       <span class="material-symbols-outlined text-[16px]">print</span>
-      <span>Cetak / Unduh PDF</span>
+      <span>Cetak / Unduh PDF Arsip</span>
     </a>
   </div>
 </div>

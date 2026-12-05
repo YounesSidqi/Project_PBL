@@ -49,6 +49,18 @@ class User extends Authenticatable
     public const JURUSAN_LIST = ['TI', 'TMJ', 'TMD', 'RKS'];
 
     /**
+     * Peta nama resmi Program Studi berdasarkan kode jurusan/prodi.
+     *
+     * @var array<string, string>
+     */
+    public const PRODI_LABELS = [
+        'TI' => 'Teknik Informatika (D4)',
+        'TMJ' => 'Teknik Multimedia dan Jaringan (D4)',
+        'TMD' => 'Teknik Multimedia Digital (D4)',
+        'RKS' => 'Rekayasa Keamanan Siber (D4)',
+    ];
+
+    /**
      * Sinkronisasi otomatis kode jurusan saat model disimpan.
      */
     protected static function booted(): void
@@ -132,6 +144,20 @@ class User extends Authenticatable
     {
         return self::resolveJurusanCode($this->jurusan, $this->prodi)
             ?? (in_array($this->role, ['admin', 'mahasiswa', 'dosen', 'kps'], true) ? 'TI' : null);
+    }
+
+    /**
+     * Get nama lengkap Program Studi sesuai kode jurusan efektif.
+     */
+    public function getEffectiveProdiLabelAttribute(): string
+    {
+        $code = $this->effective_jurusan;
+
+        if ($code !== null && isset(self::PRODI_LABELS[$code])) {
+            return self::PRODI_LABELS[$code];
+        }
+
+        return $this->prodi ?: 'Jurusan Teknik Informatika dan Komputer';
     }
 
     /**
