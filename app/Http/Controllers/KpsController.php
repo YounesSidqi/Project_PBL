@@ -80,8 +80,25 @@ class KpsController extends Controller
         $usedCapacity = $assignedStudentsCount;
         $remainingCapacity = max(0, $totalCapacity - $usedCapacity);
 
+        // Tentukan cakupan halaman KPS secara jelas (Ringkasan Program Studi vs Persetujuan)
+        $requestedSection = (string) $request->query('section', '');
+        $requestedTab = (string) $request->query('tab', '');
+
+        if ($requestedSection === 'persetujuan' || ($requestedSection === '' && in_array($requestedTab, ['plotting', 'langsung'], true))) {
+            $section = 'persetujuan';
+            $activeTab = $requestedTab === 'langsung' ? 'langsung' : 'plotting';
+        } else {
+            $section = 'ringkasan';
+            $activeTab = $requestedTab === 'rekap' ? 'rekap' : 'kuota';
+        }
+
+        $preselectedStudentId = (string) $request->query('student_id', '');
+
         return view('dashboard.dashboard-kps', compact(
             'kpsUser',
+            'section',
+            'activeTab',
+            'preselectedStudentId',
             'pendingApplications',
             'revisionApplications',
             'pendingAdminApplications',

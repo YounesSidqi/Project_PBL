@@ -156,17 +156,33 @@ class KpsDashboardTest extends TestCase
     }
 
     /**
-     * Test KPS dapat melihat Dashboard KPS dan tab penetapan.
+     * Test KPS memiliki tepat 2 menu sidebar (Ringkasan Program Studi & Persetujuan) dengan cakupan tidak tumpang tindih.
      */
     public function test_kps_can_view_dashboard(): void
     {
-        $response = $this->actingAs($this->kpsUser)->get(route('dashboard.kps'));
+        // Halaman 1: Ringkasan Program Studi (default)
+        $ringkasanResponse = $this->actingAs($this->kpsUser)->get(route('dashboard.kps'));
 
-        $response->assertStatus(200);
-        $response->assertSee('Penetapan Pembimbing PKL');
-        $response->assertSee('Penetapan &amp; Plotting Form F1', false);
-        $response->assertSee('Distribusi Kuota Dosen');
-        $response->assertSee('Rekapitulasi Seluruh Mahasiswa');
+        $ringkasanResponse->assertStatus(200);
+        $ringkasanResponse->assertSee('data-nav-item="kps_ringkasan"', false);
+        $ringkasanResponse->assertSee('data-nav-item="kps_persetujuan"', false);
+        $ringkasanResponse->assertDontSee('data-nav-item="kuota_dosen"', false);
+        $ringkasanResponse->assertDontSee('data-nav-item="rekap_mahasiswa"', false);
+        $ringkasanResponse->assertDontSee('data-nav-item="rekap_nilai"', false);
+        $ringkasanResponse->assertSee('Ringkasan Program Studi');
+        $ringkasanResponse->assertSee('Distribusi Kuota Dosen');
+        $ringkasanResponse->assertSee('Rekapitulasi Seluruh Mahasiswa');
+        $ringkasanResponse->assertDontSee('Approval Plotting Dosen (Form F1)');
+
+        // Halaman 2: Persetujuan (terpisah, tidak tumpang tindih dengan Ringkasan)
+        $persetujuanResponse = $this->actingAs($this->kpsUser)->get(route('dashboard.kps', ['section' => 'persetujuan']));
+
+        $persetujuanResponse->assertStatus(200);
+        $persetujuanResponse->assertSee('Persetujuan &amp; Penetapan Pembimbing', false);
+        $persetujuanResponse->assertSee('Penetapan &amp; Plotting Form F1', false);
+        $persetujuanResponse->assertSee('Plotting Langsung');
+        $persetujuanResponse->assertDontSee('Distribusi Kuota Dosen');
+        $persetujuanResponse->assertDontSee('Rekapitulasi Seluruh Mahasiswa');
     }
 
     /**

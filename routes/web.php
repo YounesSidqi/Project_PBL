@@ -64,6 +64,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/mahasiswa/{mahasiswa}', [AdminController::class, 'updateMahasiswa'])->name('admin.mahasiswa.update');
     Route::delete('/admin/mahasiswa/{mahasiswa}/tempat-pkl', [AdminController::class, 'destroyTempatPkl'])->name('admin.mahasiswa.destroy-pkl');
     Route::delete('/admin/mahasiswa/{mahasiswa}', [AdminController::class, 'destroyMahasiswa'])->name('admin.mahasiswa.destroy');
+    Route::post('/admin/dosen', [AdminController::class, 'storeDosen'])->name('admin.dosen.store');
+    Route::put('/admin/dosen/{dosen}', [AdminController::class, 'updateDosen'])->name('admin.dosen.update');
+    Route::delete('/admin/dosen/{dosen}', [AdminController::class, 'destroyDosen'])->name('admin.dosen.destroy');
     Route::post('/admin/surat-pengantar/{pengajuan}/terbitkan', [AdminController::class, 'terbitkanSuratPengantar'])->name('admin.surat.terbitkan');
     Route::post('/admin/surat-pengantar/{pengajuan}/tolak', [AdminController::class, 'tolakSuratPengantar'])->name('admin.surat.tolak');
     Route::post('/admin/industri', [AdminController::class, 'storeIndustri'])->name('admin.industri.store');

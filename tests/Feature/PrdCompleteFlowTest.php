@@ -179,7 +179,7 @@ class PrdCompleteFlowTest extends TestCase
         $response = $this->actingAs($this->mahasiswa)->post(route('logbooks.store'), [
             'tanggal' => $backdate,
             'subject' => 'Testing Microservices Architecture',
-            'content' => 'Implementasi unit testing microservice authentication dengan container.',
+            'content' => 'Hari ini saya melakukan implementasi unit testing microservice authentication menggunakan container docker pada server staging.',
         ]);
 
         $response->assertRedirect();

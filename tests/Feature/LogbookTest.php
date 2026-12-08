@@ -34,7 +34,7 @@ class LogbookTest extends TestCase
         $response = $this->actingAs($student)->post(route('logbooks.store'), [
             'subject' => 'Automated Feature Test Entry',
             'tanggal' => now()->format('Y-m-d'),
-            'content' => 'Uraian aktivitas pengujian automated testing logbook mahasiswa.',
+            'content' => 'Hari ini saya melakukan pengujian automated testing untuk fitur logbook harian mahasiswa magang di perusahaan.',
         ]);
 
         $response->assertRedirect();
@@ -77,7 +77,7 @@ class LogbookTest extends TestCase
         $response = $this->actingAs($student)->put(route('logbooks.update', $logbook), [
             'subject' => 'Updated Subject Test',
             'tanggal' => now()->format('Y-m-d'),
-            'content' => 'Deskripsi baru yang sudah diperbarui dengan baik dan lengkap.',
+            'content' => 'Hari ini saya memperbarui deskripsi kegiatan harian secara lengkap bersama pembimbing lapangan di divisi backend.',
         ]);
 
         $response->assertRedirect();
@@ -130,7 +130,7 @@ class LogbookTest extends TestCase
         $this->actingAs($student)->put(route('logbooks.update', $logbook), [
             'subject' => 'Test Subject Review (Revisi Selesai)',
             'tanggal' => now()->format('Y-m-d'),
-            'content' => 'Uraian aktivitas magang sudah ditambahkan data benchmarking 5000 RPS.',
+            'content' => 'Uraian aktivitas magang hari ini sudah ditambahkan hasil lengkap pengujian benchmarking performa server secara menyeluruh.',
         ]);
 
         $this->assertEquals('pending', $logbook->fresh()->status);
@@ -143,5 +143,62 @@ class LogbookTest extends TestCase
 
         $appResponse->assertRedirect();
         $this->assertEquals('approved', $logbook->fresh()->status);
+    }
+
+    public function test_logbook_f3_rejects_content_below_10_words_and_preserves_old_input_and_error_message(): void
+    {
+        $student = User::create([
+            'name' => 'Rina Kartika',
+            'identifier' => '2107411088',
+            'email' => 'rina@stu.pnj.ac.id',
+            'password' => bcrypt('password123'),
+            'role' => 'mahasiswa',
+            'prodi' => 'Teknik Informatika (D4)',
+        ]);
+
+        // Panjang karakter > 10 (35 karakter), tetapi hanya 4 kata -> harus DITOLAK
+        $shortContent = 'Implementasi pengujian modul login.';
+
+        $storeResponse = $this->actingAs($student)
+            ->from(route('logbook.mahasiswa'))
+            ->followingRedirects()
+            ->post(route('logbooks.store'), [
+                'form_mode' => 'create',
+                'subject' => 'Pengujian Modul Login',
+                'tanggal' => now()->format('Y-m-d'),
+                'content' => $shortContent,
+            ]);
+
+        $storeResponse->assertOk()
+            ->assertSee('Uraian aktivitas minimal 10 kata (saat ini baru 4 kata).')
+            ->assertSee('Pengujian Modul Login')
+            ->assertSee($shortContent)
+            ->assertSee('add-content-word-counter');
+
+        $this->assertDatabaseMissing('form_f3_logbook', [
+            'user_id' => $student->id,
+            'subject' => 'Pengujian Modul Login',
+        ]);
+
+        // Validasi kata juga berlaku pada update()
+        $logbook = Logbook::create([
+            'user_id' => $student->id,
+            'subject' => 'Logbook Valid Awal',
+            'tanggal' => now(),
+            'content' => 'Hari ini saya menyelesaikan integrasi modul autentikasi pengguna pada aplikasi backend perusahaan mitra.',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($student)
+            ->from(route('logbook.mahasiswa'))
+            ->put(route('logbooks.update', $logbook), [
+                'form_mode' => 'edit',
+                'edit_logbook_id' => $logbook->id,
+                'subject' => 'Edit Terlalu Singkat',
+                'tanggal' => now()->format('Y-m-d'),
+                'content' => 'Terlalu pendek hanya lima kata.',
+            ])
+            ->assertRedirect(route('logbook.mahasiswa'))
+            ->assertSessionHasErrors('content');
     }
 }

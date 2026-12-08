@@ -4,11 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Models\Logbook;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LogbookController extends Controller
 {
+    /**
+     * Validasi jumlah minimal kata menggunakan str_word_count().
+     */
+    private function minWordsRule(int $minWords = 10): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($minWords): void {
+            $wordCount = str_word_count(trim((string) $value));
+
+            if ($wordCount < $minWords) {
+                $fail("Uraian aktivitas minimal {$minWords} kata (saat ini baru {$wordCount} kata).");
+            }
+        };
+    }
+
     /**
      * Store a newly created logbook entry (by Mahasiswa).
      */
@@ -17,12 +32,11 @@ class LogbookController extends Controller
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
-            'content' => ['required', 'string', 'min:10'],
+            'content' => ['required', 'string', $this->minWordsRule(10)],
         ], [
-            'subject.required' => 'Subject / Topik kegiatan wajib diisi.',
+            'subject.required' => 'Topik kegiatan wajib diisi.',
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',
-            'content.required' => 'Uraian aktivitas (long text) wajib diisi.',
-            'content.min' => 'Uraian aktivitas minimal 10 karakter.',
+            'content.required' => 'Uraian aktivitas wajib diisi.',
         ]);
 
         $user = Auth::user();
@@ -78,12 +92,11 @@ class LogbookController extends Controller
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
-            'content' => ['required', 'string', 'min:10'],
+            'content' => ['required', 'string', $this->minWordsRule(10)],
         ], [
-            'subject.required' => 'Subject / Topik kegiatan wajib diisi.',
+            'subject.required' => 'Topik kegiatan wajib diisi.',
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',
-            'content.required' => 'Uraian aktivitas (long text) wajib diisi.',
-            'content.min' => 'Uraian aktivitas minimal 10 karakter.',
+            'content.required' => 'Uraian aktivitas wajib diisi.',
         ]);
 
         $logbook->subject = $validated['subject'];

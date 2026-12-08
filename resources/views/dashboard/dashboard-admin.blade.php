@@ -942,7 +942,143 @@
 @endforeach
 @endif
 
-<!-- TAB 4: KREDENSIAL AKUN & RESET PASSWORD -->
+<!-- TAB 4: DATA DOSEN -->
+@if($tab === 'dosen')
+@php
+  $adminProdiCode = $admin?->effective_jurusan ?? 'TI';
+  $adminProdiLabel = \App\Models\User::PRODI_LABELS[$adminProdiCode] ?? 'Teknik Informatika (D4)';
+@endphp
+<div class="space-y-6">
+  <!-- Tambah Dosen Baru -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <h3 class="text-sm font-bold font-heading text-slate-800">Tambah Dosen Prodi {{ $adminProdiCode }}</h3>
+      <span class="text-[11px] text-slate-400">Password default: <code class="font-bold text-slate-600">password123</code></span>
+    </div>
+    <form method="POST" action="{{ route('admin.dosen.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      @csrf
+      <input type="text" name="identifier" required value="{{ old('identifier') }}" placeholder="NIP (cth: 198503152010121099)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+      <input type="text" name="name" required value="{{ old('name') }}" placeholder="Nama Lengkap &amp; Gelar" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+      <input type="email" name="email" required value="{{ old('email') }}" placeholder="Email (@pnj.ac.id)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+      <input type="text" name="phone" required value="{{ old('phone') }}" placeholder="No. HP (cth: 0812xxxx)" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+      <select name="prodi" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none transition-all">
+        <option value="{{ $adminProdiLabel }}" selected>{{ $adminProdiLabel }}</option>
+      </select>
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+        <span class="material-symbols-outlined text-[16px]">person_add</span>
+        <span>Tambah Dosen</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Tabel Dosen -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h3 class="text-base font-bold font-heading text-slate-800">Daftar Dosen Prodi {{ $adminProdiCode }} ({{ $dosens->count() }})</h3>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Dosen</th>
+            <th class="py-3 px-4">Prodi &amp; Kontak</th>
+            <th class="py-3 px-4 text-center">Kuota Bimbingan</th>
+            <th class="py-3 px-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-medium">
+          @forelse($dosens as $dsn)
+          @php $usedQuota = $dsn->students_count ?? 0; @endphp
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3 px-4 font-bold text-slate-900">
+              <div>{{ $dsn->name }}</div>
+              <div class="font-mono text-slate-400 text-[11px]">NIP: {{ $dsn->identifier ?: '-' }}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="text-slate-800">{{ $dsn->prodi ?: $adminProdiLabel }}</div>
+              <div class="text-slate-400 text-[11px]">{{ $dsn->email }} • {{ $dsn->phone ?: '-' }}</div>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $usedQuota >= 7 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                {{ $usedQuota }} / 7
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <button type="button" onclick="document.getElementById('modal-edit-dsn-{{ $dsn->id }}').classList.remove('hidden')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-[#0056B3] text-[#0056B3] hover:text-white border border-blue-200 font-bold text-xs inline-flex items-center gap-1 transition-colors">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> Edit
+                </button>
+                <form method="POST" action="{{ route('admin.dosen.destroy', $dsn->id) }}" onsubmit="return confirm('Hapus akun dosen {{ addslashes($dsn->name) }}?')">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-600 text-slate-500 hover:text-white border border-slate-200 transition-colors" title="Hapus Dosen">
+                    <span class="material-symbols-outlined text-[15px]">delete</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          @empty
+          <tr>
+            <td colspan="4" class="py-8 text-center text-slate-400">Belum ada data dosen pada prodi ini.</td>
+          </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modals Edit Dosen -->
+@foreach($dosens as $dsn)
+  <div id="modal-edit-dsn-{{ $dsn->id }}" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 text-left shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <h3 class="text-sm font-bold text-slate-900">Edit Dosen — {{ $dsn->name }}</h3>
+        <button type="button" onclick="document.getElementById('modal-edit-dsn-{{ $dsn->id }}').classList.add('hidden')" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <form method="POST" action="{{ route('admin.dosen.update', $dsn->id) }}" class="space-y-3">
+        @csrf
+        @method('PUT')
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIP <span class="text-rose-500">*</span></label>
+            <input type="text" name="identifier" required value="{{ $dsn->identifier }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+            <input type="text" name="name" required value="{{ $dsn->name }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+            <input type="email" name="email" required value="{{ $dsn->email }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. HP <span class="text-rose-500">*</span></label>
+            <input type="text" name="phone" required value="{{ $dsn->phone }}" class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-rose-500">*</span></label>
+            <select name="prodi" required class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-2.5 focus:border-[#0056B3] focus:ring-2 focus:ring-[#0056B3]/15 focus:outline-none">
+              <option value="{{ $adminProdiLabel }}" selected>{{ $adminProdiLabel }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modal-edit-dsn-{{ $dsn->id }}').classList.add('hidden')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0056B3] hover:bg-blue-700 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+@endforeach
+@endif
+
+<!-- TAB 5: KREDENSIAL AKUN & RESET PASSWORD -->
 @if($tab === 'users')
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">

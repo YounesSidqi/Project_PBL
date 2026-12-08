@@ -16,16 +16,16 @@
       'surat' => 'admin_surat',
       'industri' => 'admin_industri',
       'mahasiswa' => 'admin_mahasiswa',
+      'dosen' => 'admin_dosen',
       'users' => 'admin_users',
       default => 'admin_surat',
     };
   } elseif ($role === 'kps') {
-    $active = match ($tab) {
-      'plotting' => 'plotting_f1',
-      'kuota' => 'kuota_dosen',
-      'rekap' => 'rekap_mahasiswa',
-      default => 'dashboard_kps',
-    };
+    $kpsSection = request()->query('section');
+    if (! in_array($kpsSection, ['ringkasan', 'persetujuan'], true)) {
+      $kpsSection = in_array($tab, ['plotting', 'langsung'], true) ? 'persetujuan' : 'ringkasan';
+    }
+    $active = $kpsSection === 'persetujuan' ? 'kps_persetujuan' : 'kps_ringkasan';
   } elseif ($role === 'industri' || $role === 'dudi') {
     $active = match ($tab) {
       'f2' => 'industri_f2',
@@ -124,6 +124,15 @@
       'badgeClass' => '',
     ],
     [
+      'id' => 'admin_dosen',
+      'label' => 'Data Dosen',
+      'sublabel' => 'Kelola dosen pembimbing prodi',
+      'icon' => 'supervisor_account',
+      'route' => route('dashboard.admin', ['tab' => 'dosen']),
+      'badge' => null,
+      'badgeClass' => '',
+    ],
+    [
       'id' => 'admin_industri',
       'label' => 'Mitra Industri (DUDI)',
       'sublabel' => 'Verifikasi perusahaan & akun DUDI',
@@ -162,53 +171,23 @@
   ];
 
   $pendingKpsCount = \App\Models\F1Application::where('status', \App\Models\F1Application::STATUS_PENDING_KPS)->count();
-  $totalDosenCount = \App\Models\User::where('role', 'dosen')->count();
 
   $kpsNav = [
     [
-      'id' => 'dashboard_kps',
+      'id' => 'kps_ringkasan',
       'label' => 'Ringkasan Program Studi',
-      'sublabel' => 'Statistik penetapan & kuota PKL',
       'icon' => 'dashboard',
-      'route' => route('dashboard.kps', ['tab' => 'ringkasan']),
+      'route' => route('dashboard.kps', ['section' => 'ringkasan']),
       'badge' => null,
       'badgeClass' => '',
     ],
     [
-      'id' => 'plotting_f1',
-      'label' => 'Persetujuan Plotting (Form F1)',
-      'sublabel' => 'Approve atau revisi plotting Admin',
+      'id' => 'kps_persetujuan',
+      'label' => 'Persetujuan',
       'icon' => 'assignment_turned_in',
-      'route' => route('dashboard.kps', ['tab' => 'plotting']),
+      'route' => route('dashboard.kps', ['section' => 'persetujuan']),
       'badge' => ($pendingKpsCount > 0 ? $pendingKpsCount : null),
       'badgeClass' => 'bg-amber-100 text-amber-800 font-bold',
-    ],
-    [
-      'id' => 'kuota_dosen',
-      'label' => 'Kuota & Distribusi Dosen',
-      'sublabel' => 'Kapasitas 7 mahasiswa & pindah dosen',
-      'icon' => 'pie_chart',
-      'route' => route('dashboard.kps', ['tab' => 'kuota']),
-      'badge' => $totalDosenCount,
-      'badgeClass' => 'bg-blue-100 text-[#0056B3] font-semibold',
-    ],
-    [
-      'id' => 'rekap_mahasiswa',
-      'label' => 'Rekap Data Mahasiswa',
-      'sublabel' => 'Status pembimbing seluruh mahasiswa',
-      'icon' => 'badge',
-      'route' => route('dashboard.kps', ['tab' => 'rekap']),
-      'badge' => null,
-      'badgeClass' => '',
-    ],
-    [
-      'id' => 'rekap_nilai',
-      'label' => 'Rekap & Arsip Nilai PKL',
-      'sublabel' => 'Evaluasi nilai per kelas & mahasiswa',
-      'icon' => 'leaderboard',
-      'route' => route('rekap.nilai.index'),
-      'badge' => null,
-      'badgeClass' => '',
     ],
   ];
 

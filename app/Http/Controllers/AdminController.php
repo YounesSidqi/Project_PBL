@@ -332,6 +332,120 @@ class AdminController extends Controller
     }
 
     /**
+     * Simpan Dosen Pembimbing Baru untuk Prodi yang dipegang Admin.
+     */
+    public function storeDosen(Request $request): RedirectResponse
+    {
+        /** @var User|null $admin */
+        $admin = Auth::user();
+
+        if (! $admin || ! in_array($admin->role, ['admin', 'kps'], true)) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'identifier' => 'required|string|max:50|unique:users,identifier',
+            'email' => 'required|email|max:255|unique:users,email',
+            'prodi' => 'required|string|max:100',
+            'jurusan' => 'nullable|string|max:20',
+            'phone' => 'required|string|max:25',
+        ]);
+
+        $resolvedJurusan = User::resolveJurusanCode($request->input('jurusan'), $request->input('prodi'));
+
+        if ($admin->role === 'admin' && $resolvedJurusan && $resolvedJurusan !== $admin->effective_jurusan) {
+            abort(403, "Akses ditolak: Admin Prodi {$admin->effective_jurusan} hanya dapat mendaftarkan dosen untuk prodi {$admin->effective_jurusan}.");
+        }
+
+        $targetJurusan = $admin->role === 'admin'
+            ? ($admin->effective_jurusan ?? 'TI')
+            : ($resolvedJurusan ?? $admin->effective_jurusan ?? 'TI');
+
+        $defaultPassword = 'password123';
+
+        User::create([
+            'name' => trim((string) $request->name),
+            'identifier' => trim((string) $request->identifier),
+            'email' => trim((string) $request->email),
+            'prodi' => $request->prodi,
+            'jurusan' => $targetJurusan,
+            'phone' => trim((string) $request->phone),
+            'role' => 'dosen',
+            'password' => Hash::make($defaultPassword),
+        ]);
+
+        return redirect()->to(route('dashboard.admin', ['tab' => 'dosen']))
+            ->with('success', "Dosen {$request->name} (NIP: {$request->identifier}) berhasil ditambahkan! Password default: {$defaultPassword}");
+    }
+
+    /**
+     * Perbarui Data Dosen Pembimbing (Terisolasi sesuai Prodi Admin).
+     */
+    public function updateDosen(Request $request, User $dosen): RedirectResponse
+    {
+        if ($dosen->role !== 'dosen') {
+            abort(404);
+        }
+
+        $this->authorizeJurusan($dosen);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'identifier' => 'required|string|max:50|unique:users,identifier,'.$dosen->id,
+            'email' => 'required|email|max:255|unique:users,email,'.$dosen->id,
+            'prodi' => 'required|string|max:100',
+            'phone' => 'required|string|max:25',
+        ]);
+
+        /** @var User|null $admin */
+        $admin = Auth::user();
+        $resolvedJurusan = User::resolveJurusanCode(null, $request->input('prodi'));
+
+        if ($admin && $admin->role === 'admin' && $resolvedJurusan && $resolvedJurusan !== $admin->effective_jurusan) {
+            abort(403, "Akses ditolak: Admin Prodi {$admin->effective_jurusan} tidak dapat memindahkan dosen ke prodi lain.");
+        }
+
+        $dosen->update([
+            'name' => trim((string) $request->name),
+            'identifier' => trim((string) $request->identifier),
+            'email' => trim((string) $request->email),
+            'prodi' => $request->prodi,
+            'jurusan' => $resolvedJurusan ?? $dosen->jurusan,
+            'phone' => trim((string) $request->phone),
+        ]);
+
+        return redirect()->to(route('dashboard.admin', ['tab' => 'dosen']))
+            ->with('success', "Data dosen {$dosen->name} berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus Akun Dosen Pembimbing (Terisolasi sesuai Prodi Admin).
+     */
+    public function destroyDosen(User $dosen): RedirectResponse
+    {
+        if ($dosen->role !== 'dosen') {
+            abort(404);
+        }
+
+        $this->authorizeJurusan($dosen);
+
+        $nama = $dosen->name;
+        $nip = $dosen->identifier;
+
+        User::where('dosen_id', $dosen->id)->update(['dosen_id' => null]);
+        PengajuanMagang::where('dosen_id', $dosen->id)->update([
+            'dosen_id' => null,
+            'status_dosen' => 'pending',
+        ]);
+
+        $dosen->delete();
+
+        return redirect()->to(route('dashboard.admin', ['tab' => 'dosen']))
+            ->with('info', "Akun dosen {$nama} (NIP: {$nip}) telah dihapus.");
+    }
+
+    /**
      * Import Data Mahasiswa via Skema File CSV / Excel Text.
      */
     public function importMahasiswa(Request $request)

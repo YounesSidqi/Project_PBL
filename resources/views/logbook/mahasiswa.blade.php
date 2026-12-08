@@ -12,7 +12,23 @@
   $pendingLogbooksCount = isset($logbooks) ? $logbooks->where('status', 'pending')->count() : 0;
   $revisionLogbooksCount = isset($logbooks) ? $logbooks->where('status', 'revision')->count() : 0;
   $pengajuan = Auth::user()->pengajuanMagangAktif;
+  $isEditError = $errors->any() && old('form_mode') === 'edit';
+  $isCreateError = $errors->any() && old('form_mode') !== 'edit';
 @endphp
+
+@if($errors->any())
+  <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+    <div class="font-bold flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-[16px]">error</span>
+      <span>Gagal menyimpan logbook. Periksa kembali isian berikut:</span>
+    </div>
+    <ul class="list-disc list-inside pl-1 space-y-0.5">
+      @foreach($errors->all() as $error)
+        <li>{{ $error }}</li>
+      @endforeach
+    </ul>
+  </div>
+@endif
 
 <!-- Ringkasan Statistik Logbook -->
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -210,7 +226,7 @@
 </div>
 
 <!-- MODAL: Tambah Logbook -->
-<div class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" id="modal-add-log">
+<div class="fixed inset-0 z-50 {{ $isCreateError ? 'flex' : 'hidden' }} items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" id="modal-add-log">
   <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-scale-up">
     <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
       <h3 class="text-sm sm:text-base font-bold font-heading text-slate-800">Tambah Logbook Harian</h3>
@@ -221,19 +237,39 @@
 
     <form action="{{ route('logbooks.store') }}" method="POST" class="p-5 space-y-3.5">
       @csrf
+      <input type="hidden" name="form_mode" value="create">
+
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kegiatan</label>
-        <input name="tanggal" required type="date" value="{{ date('Y-m-d') }}" class="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kegiatan <span class="text-rose-500">*</span></label>
+        <input name="tanggal" required type="date" value="{{ $isCreateError ? old('tanggal', date('Y-m-d')) : date('Y-m-d') }}" class="w-full h-9 px-3 bg-slate-50 border {{ $isCreateError && $errors->has('tanggal') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">
+        @if($isCreateError)
+          @error('tanggal')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Topik Kegiatan</label>
-        <input name="subject" required type="text" placeholder="Contoh: Pengujian endpoint REST API" class="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Topik Kegiatan <span class="text-rose-500">*</span></label>
+        <input name="subject" required type="text" value="{{ $isCreateError ? old('subject') : '' }}" placeholder="Contoh: Pengujian endpoint REST API" class="w-full h-9 px-3 bg-slate-50 border {{ $isCreateError && $errors->has('subject') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">
+        @if($isCreateError)
+          @error('subject')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Aktivitas</label>
-        <textarea name="content" required rows="4" placeholder="Tuliskan detail pekerjaan dan capaian hari ini..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700">Uraian Aktivitas <span class="text-rose-500">*</span></label>
+          <span id="add-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 10 kata</span>
+        </div>
+        <textarea name="content" id="add-logbook-content" required rows="4" oninput="updateWordCounter('add-logbook-content', 'add-content-word-counter')" placeholder="Tuliskan detail pekerjaan dan capaian hari ini (minimal 10 kata)..." class="w-full p-3 bg-slate-50 border {{ $isCreateError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isCreateError ? old('content') : '' }}</textarea>
+        @if($isCreateError)
+          @error('content')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -271,7 +307,7 @@
 </div>
 
 <!-- MODAL: Edit Logbook -->
-<div class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" id="modal-edit-log">
+<div class="fixed inset-0 z-50 {{ $isEditError ? 'flex' : 'hidden' }} items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" id="modal-edit-log">
   <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-scale-up">
     <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
       <h3 class="text-sm sm:text-base font-bold font-heading text-slate-800">Edit Logbook Harian</h3>
@@ -280,22 +316,43 @@
       </button>
     </div>
 
-    <form id="form-edit-log" method="POST" action="" class="p-5 space-y-3.5">
+    <form id="form-edit-log" method="POST" action="{{ $isEditError && old('edit_logbook_id') ? url('/logbooks/' . old('edit_logbook_id')) : '' }}" class="p-5 space-y-3.5">
       @csrf
       @method('PUT')
+      <input type="hidden" name="form_mode" value="edit">
+      <input type="hidden" name="edit_logbook_id" id="edit-logbook-id" value="{{ $isEditError ? old('edit_logbook_id') : '' }}">
+
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
-        <input name="tanggal" id="edit-logbook-tanggal" required type="date" class="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
+        <input name="tanggal" id="edit-logbook-tanggal" required type="date" value="{{ $isEditError ? old('tanggal') : '' }}" class="w-full h-9 px-3 bg-slate-50 border {{ $isEditError && $errors->has('tanggal') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">
+        @if($isEditError)
+          @error('tanggal')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Topik Kegiatan</label>
-        <input name="subject" id="edit-logbook-subject" required type="text" class="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Topik Kegiatan <span class="text-rose-500">*</span></label>
+        <input name="subject" id="edit-logbook-subject" required type="text" value="{{ $isEditError ? old('subject') : '' }}" class="w-full h-9 px-3 bg-slate-50 border {{ $isEditError && $errors->has('subject') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">
+        @if($isEditError)
+          @error('subject')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Aktivitas</label>
-        <textarea name="content" id="edit-logbook-content" required rows="4" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700">Uraian Aktivitas <span class="text-rose-500">*</span></label>
+          <span id="edit-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 10 kata</span>
+        </div>
+        <textarea name="content" id="edit-logbook-content" required rows="4" oninput="updateWordCounter('edit-logbook-content', 'edit-content-word-counter')" class="w-full p-3 bg-slate-50 border {{ $isEditError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isEditError ? old('content') : '' }}</textarea>
+        @if($isEditError)
+          @error('content')
+            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+          @enderror
+        @endif
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -354,13 +411,44 @@
     toggleModal('modal-view-logbook');
   }
 
+  function countWords(text) {
+    const matches = (text || '').trim().match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g);
+    return matches ? matches.length : 0;
+  }
+
+  function updateWordCounter(textareaId, counterId, minWords = 10) {
+    const textarea = document.getElementById(textareaId);
+    const counter = document.getElementById(counterId);
+    if (!textarea || !counter) return;
+
+    const count = countWords(textarea.value);
+    if (count >= minWords) {
+      counter.textContent = `${count} / ${minWords} kata ✓`;
+      counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+    } else if (count > 0) {
+      const remaining = minWords - count;
+      counter.textContent = `${count} / ${minWords} kata (kurang ${remaining})`;
+      counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+    } else {
+      counter.textContent = `0 / ${minWords} kata`;
+      counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+    }
+  }
+
   function openEditLogbookModal(id, subject, tanggal, content) {
     document.getElementById('form-edit-log').action = `/logbooks/${id}`;
+    document.getElementById('edit-logbook-id').value = id;
     document.getElementById('edit-logbook-tanggal').value = tanggal;
     document.getElementById('edit-logbook-subject').value = subject;
     document.getElementById('edit-logbook-content').value = content;
+    updateWordCounter('edit-logbook-content', 'edit-content-word-counter');
     toggleModal('modal-edit-log');
   }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateWordCounter('add-logbook-content', 'add-content-word-counter');
+    updateWordCounter('edit-logbook-content', 'edit-content-word-counter');
+  });
 
   function openDeleteLogbookModal(id, subject) {
     document.getElementById('form-delete-log').action = `/logbooks/${id}`;
