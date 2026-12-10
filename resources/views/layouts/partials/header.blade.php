@@ -47,6 +47,9 @@
       <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#0056B3] to-[#02796B] text-white flex items-center justify-center font-bold text-xs shadow-sm">
         {{ $initials }}
       </div>
+      <a href="{{ route('password.edit') }}" title="Ubah Password" class="p-1.5 rounded-lg text-slate-400 hover:text-[#0056B3] hover:bg-blue-50 transition-colors">
+        <span class="material-symbols-outlined text-[19px]">key</span>
+      </a>
       <form method="POST" action="{{ route('logout') }}" class="m-0">
         @csrf
         <button type="submit" title="Keluar" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">

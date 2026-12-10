@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Industri;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
@@ -132,5 +135,48 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->with('info', 'Anda telah berhasil keluar dari sistem SIM-PKL.');
+    }
+
+    /**
+     * Tampilkan halaman ubah password mandiri untuk pengguna yang sedang login.
+     */
+    public function showChangePasswordForm(): View
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return view('auth.change-password', compact('user'));
+    }
+
+    /**
+     * Proses perubahan password mandiri pengguna yang sedang login.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            'password_confirmation' => ['required', 'string'],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.different' => 'Password baru harus berbeda dari password saat ini.',
+            'password_confirmation.required' => 'Konfirmasi password baru wajib diisi.',
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('password.edit')
+            ->with('success', 'Password Anda berhasil diperbarui.');
     }
 }

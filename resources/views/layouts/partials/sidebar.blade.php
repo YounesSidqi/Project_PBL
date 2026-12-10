@@ -8,7 +8,9 @@
   ));
 
   $tab = request()->query('tab');
-  if (request()->routeIs('rekap.nilai.*')) {
+  if (request()->routeIs('password.*')) {
+    $active = 'change_password';
+  } elseif (request()->routeIs('rekap.nilai.*')) {
     $active = 'rekap_nilai';
   } elseif ($role === 'admin') {
     $active = match ($tab) {
@@ -281,6 +283,15 @@
       'badge' => null,
       'badgeClass' => '',
       'locked' => !$mhsHasDosenStep,
+    ],
+    [
+      'id' => 'change_password',
+      'label' => 'Ubah Password',
+      'icon' => 'key',
+      'route' => route('password.edit'),
+      'badge' => null,
+      'badgeClass' => '',
+      'locked' => false,
     ],
   ];
 

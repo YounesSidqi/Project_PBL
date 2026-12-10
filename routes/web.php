@@ -30,6 +30,12 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Self-Service Change Password (Semua Akun Login, termasuk Mahasiswa)
+Route::middleware('auth')->group(function () {
+    Route::get('/password/edit', [AuthController::class, 'showChangePasswordForm'])->name('password.edit');
+    Route::put('/password', [AuthController::class, 'updatePassword'])->name('password.update');
+});
+
 // Protected Dashboard Routes
 Route::get('/dashboard', function (Request $request) {
     /** @var User|null $user */
