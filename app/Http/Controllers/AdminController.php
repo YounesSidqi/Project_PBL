@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -1206,5 +1207,87 @@ class AdminController extends Controller
             'angkatanOptions',
             'autoPrint'
         ));
+    }
+
+    /**
+     * Jalankan aplikasi desktop PKLEXPORT (Avalonia C#) untuk export daftar nilai akhir mahasiswa per Prodi.
+     */
+    public function launchPklExport(Request $request): RedirectResponse
+    {
+        /** @var User|null $actor */
+        $actor = Auth::user();
+
+        if (! $actor || ! in_array($actor->role, ['admin', 'kps'], true)) {
+            abort(403, 'Hanya Admin Prodi atau KPS yang dapat menjalankan aplikasi PKLEXPORT.');
+        }
+
+        $appBundlePath = base_path('PKLEXPORT/build/PKLEXPORT.app');
+        $binaryPath = base_path('PKLEXPORT/build/PKLEXPORT.app/Contents/MacOS/TugasMisbahIlang.App');
+        $csprojPath = base_path('PKLEXPORT/TugasMisbahIlang.App/TugasMisbahIlang.App.csproj');
+
+        if (! is_file($binaryPath) && ! is_file($csprojPath)) {
+            return redirect()->back()->with('error', 'Proyek aplikasi PKLEXPORT tidak ditemukan di folder PKLEXPORT.');
+        }
+
+        $mysql = config('database.connections.mysql');
+        $host = $mysql['host'] ?? '127.0.0.1';
+        $port = $mysql['port'] ?? '3306';
+        $database = $mysql['database'] ?? 'simpkl';
+        $username = $mysql['username'] ?? 'root';
+        $password = $mysql['password'] ?? '';
+        $connectionString = "Server={$host};Port={$port};Database={$database};Uid={$username};Pwd={$password};";
+
+        if (! app()->runningUnitTests()) {
+            if (PHP_OS_FAMILY === 'Darwin' && is_dir($appBundlePath) && is_file($binaryPath)) {
+                $cmd = sprintf(
+                    'open -n --env %s --env %s %s >/dev/null 2>&1 &',
+                    escapeshellarg('SIMPKL_CONNECTION_STRING='.$connectionString),
+                    escapeshellarg('SIMPKL_ADMIN_EMAIL='.$actor->email),
+                    escapeshellarg($appBundlePath)
+                );
+                shell_exec($cmd);
+            } elseif (is_file($binaryPath)) {
+                $cmd = sprintf(
+                    'SIMPKL_CONNECTION_STRING=%s SIMPKL_ADMIN_EMAIL=%s nohup %s >/dev/null 2>&1 &',
+                    escapeshellarg($connectionString),
+                    escapeshellarg($actor->email),
+                    escapeshellarg($binaryPath)
+                );
+                shell_exec($cmd);
+            } else {
+                $cmd = sprintf(
+                    'SIMPKL_CONNECTION_STRING=%s SIMPKL_ADMIN_EMAIL=%s nohup dotnet run --project %s >/dev/null 2>&1 &',
+                    escapeshellarg($connectionString),
+                    escapeshellarg($actor->email),
+                    escapeshellarg($csprojPath)
+                );
+                shell_exec($cmd);
+            }
+        }
+
+        return redirect()->back()->with(
+            'success',
+            "Aplikasi desktop PKLEXPORT sedang dibuka untuk Prodi {$actor->effective_jurusan}. Silakan login dan lakukan export Excel/PDF di aplikasi tersebut."
+        );
+    }
+
+    /**
+     * Unduh installer PKLEXPORT.dmg untuk macOS.
+     */
+    public function downloadPklExportDmg(): BinaryFileResponse
+    {
+        /** @var User|null $actor */
+        $actor = Auth::user();
+
+        if (! $actor || ! in_array($actor->role, ['admin', 'kps'], true)) {
+            abort(403, 'Hanya Admin Prodi atau KPS yang dapat mengunduh installer PKLEXPORT.');
+        }
+
+        $dmgPath = base_path('PKLEXPORT/PKLEXPORT.dmg');
+        if (! is_file($dmgPath)) {
+            abort(404, 'File PKLEXPORT.dmg belum tersedia.');
+        }
+
+        return response()->download($dmgPath, 'PKLEXPORT.dmg');
     }
 }

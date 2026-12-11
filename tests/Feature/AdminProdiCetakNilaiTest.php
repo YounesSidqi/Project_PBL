@@ -259,14 +259,51 @@ class AdminProdiCetakNilaiTest extends TestCase
             ->assertSee('Mahasiswa Belum Dinilai')
             ->assertDontSee('Mahasiswa Dinilai');
 
-        // Dashboard Admin tab mahasiswa menampilkan kolom nilai & grade serta tombol export PDF
+        // Dashboard Admin tab mahasiswa menampilkan kolom nilai & grade serta tombol buka PKLEXPORT
         $this->actingAs($adminTi)
             ->get(route('dashboard.admin', ['tab' => 'mahasiswa']))
             ->assertOk()
-            ->assertSee('Export PDF Nilai')
+            ->assertSee('Export Daftar Nilai (PKLEXPORT)')
+            ->assertSee(route('admin.pklexport.launch'), false)
             ->assertSee('78.2')
             ->assertSee('A-')
             ->assertSee('Belum Dinilai');
+    }
+
+    public function test_admin_can_launch_and_download_pklexport_while_other_roles_are_forbidden(): void
+    {
+        $adminTi = User::factory()->create([
+            'name' => 'Admin Prodi TI',
+            'role' => 'admin',
+            'jurusan' => 'TI',
+            'email' => 'admin.ti.export@pnj.ac.id',
+            'identifier' => 'ADM-TI-99',
+        ]);
+
+        $mahasiswa = User::factory()->create([
+            'role' => 'mahasiswa',
+            'jurusan' => 'TI',
+            'identifier' => '2107411098',
+        ]);
+
+        $this->actingAs($adminTi)
+            ->from(route('dashboard.admin'))
+            ->post(route('admin.pklexport.launch'))
+            ->assertRedirect(route('dashboard.admin'))
+            ->assertSessionHas('success');
+
+        $this->actingAs($adminTi)
+            ->get(route('admin.pklexport.download-dmg'))
+            ->assertOk()
+            ->assertDownload('PKLEXPORT.dmg');
+
+        $this->actingAs($mahasiswa)
+            ->post(route('admin.pklexport.launch'))
+            ->assertForbidden();
+
+        $this->actingAs($mahasiswa)
+            ->get(route('admin.pklexport.download-dmg'))
+            ->assertForbidden();
     }
 
     public function test_kps_can_switch_prodi_and_non_admin_roles_are_forbidden(): void

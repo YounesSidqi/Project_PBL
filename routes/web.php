@@ -65,6 +65,8 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard/admin', [AdminController::class, 'index'])->name('dashboard.admin');
     Route::get('/admin/mahasiswa/cetak-nilai', [AdminController::class, 'cetakDaftarMahasiswaNilai'])->name('admin.mahasiswa.cetak-nilai');
+    Route::post('/admin/pklexport/launch', [AdminController::class, 'launchPklExport'])->name('admin.pklexport.launch');
+    Route::get('/admin/pklexport/download-dmg', [AdminController::class, 'downloadPklExportDmg'])->name('admin.pklexport.download-dmg');
     Route::post('/admin/mahasiswa', [AdminController::class, 'storeMahasiswa'])->name('admin.mahasiswa.store');
     Route::post('/admin/mahasiswa/import', [AdminController::class, 'importMahasiswa'])->name('admin.mahasiswa.import');
     Route::put('/admin/mahasiswa/{mahasiswa}', [AdminController::class, 'updateMahasiswa'])->name('admin.mahasiswa.update');

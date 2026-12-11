@@ -12,11 +12,22 @@
     Admin Prodi {{ $admin?->effective_jurusan ?? 'TIK' }}
   </h1>
 
-  <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
-     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors self-start sm:self-auto">
-    <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-    <span>Export PDF Nilai ({{ $admin?->effective_jurusan ?? 'TIK' }})</span>
-  </a>
+  <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+    <form method="POST" action="{{ route('admin.pklexport.launch') }}" class="m-0">
+      @csrf
+      <button type="submit"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors">
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        <span>Export Daftar Nilai (PKLEXPORT)</span>
+      </button>
+    </form>
+    <a href="{{ route('admin.pklexport.download-dmg') }}"
+       title="Unduh Installer macOS PKLEXPORT.dmg"
+       class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold shadow-sm transition-colors">
+      <span class="material-symbols-outlined text-[16px]">download</span>
+      <span>.dmg</span>
+    </a>
+  </div>
 </div>
 
 <!-- Stats Row -->
@@ -688,15 +699,18 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <h3 class="text-base font-bold font-heading text-slate-800">Mahasiswa Prodi {{ $admin?->effective_jurusan ?? 'TIK' }} ({{ $mahasiswas->count() }})</h3>
       <div class="flex items-center gap-2 flex-wrap">
-        <a href="{{ route('admin.mahasiswa.cetak-nilai') }}" target="_blank"
-           class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
-          <span class="material-symbols-outlined text-[16px]">print</span>
-          <span>Print</span>
-        </a>
-        <a href="{{ route('admin.mahasiswa.cetak-nilai', ['autoprint' => 1]) }}" target="_blank"
-           class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
-          <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-          <span>Export PDF Nilai</span>
+        <form method="POST" action="{{ route('admin.pklexport.launch') }}" class="m-0">
+          @csrf
+          <button type="submit"
+                  class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            <span>Export Daftar Nilai (PKLEXPORT)</span>
+          </button>
+        </form>
+        <a href="{{ route('admin.pklexport.download-dmg') }}"
+           class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs inline-flex items-center gap-1 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Unduh .dmg</span>
         </a>
       </div>
     </div>

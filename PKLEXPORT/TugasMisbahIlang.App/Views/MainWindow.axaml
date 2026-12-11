@@ -1,0 +1,431 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TugasMisbahIlang.App.ViewModels"
+        xmlns:models="using:TugasMisbahIlang.App.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1020" d:DesignHeight="660"
+        Width="1020" Height="660"
+        MinWidth="800" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#F8FAFC"
+        Foreground="#0F172A"
+        x:Class="TugasMisbahIlang.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="SIM PKL - Export Nilai Mahasiswa (Admin Jurusan)">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Window.Styles>
+        <!-- Input Box Kontras & Jelas -->
+        <Style Selector="TextBox.clean-input">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="CaretBrush" Value="#1E3A5F" />
+            <Setter Property="SelectionBrush" Value="#BFDBFE" />
+            <Setter Property="SelectionForegroundBrush" Value="#0F172A" />
+            <Setter Property="BorderBrush" Value="#94A3B8" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="TextBox.clean-input:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#475569" />
+        </Style>
+        <Style Selector="TextBox.clean-input:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#1E3A5F" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!-- Action Buttons -->
+        <Style Selector="Button.action-primary">
+            <Setter Property="Background" Value="#1E3A5F" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.action-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#274C7D" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action-primary:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <Style Selector="Button.action-excel">
+            <Setter Property="Background" Value="#1D6F42" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.action-excel:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#238751" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action-excel:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <Style Selector="Button.action-pdf">
+            <Setter Property="Background" Value="#B91C1C" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.action-pdf:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DC2626" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.action-pdf:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <Style Selector="Button.action-logout">
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.action-logout:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="Foreground" Value="#0F172A" />
+        </Style>
+
+        <Style Selector="Border.table-row">
+            <Setter Property="Background" Value="White" />
+        </Style>
+        <Style Selector="Border.table-row:pointerover">
+            <Setter Property="Background" Value="#EDF2F7" />
+        </Style>
+
+        <Style Selector="TextBlock.status-text">
+            <Setter Property="Foreground" Value="#334155" />
+        </Style>
+        <Style Selector="TextBlock.status-text.status-error">
+            <Setter Property="Foreground" Value="#DC2626" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Styles>
+
+    <Grid>
+
+        <!-- ==================== LAYAR LOGIN ADMIN JURUSAN ==================== -->
+        <Grid IsVisible="{Binding !IsLoggedIn}" Background="#E2E8F0">
+            <Border Width="450"
+                    Background="#FFFFFF"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BoxShadow="0 8 24 0 #1A0F172A">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="6">
+                        <Border Background="#DBEAFE"
+                                CornerRadius="6"
+                                Padding="10,4"
+                                HorizontalAlignment="Left">
+                            <TextBlock Text="KHUSUS ADMIN JURUSAN"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="#1E3A5F" />
+                        </Border>
+                        <TextBlock Text="Login SIM PKL"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A" />
+                        <TextBlock Text="Masuk dengan akun Admin Jurusan (database simpkl) untuk melihat dan mengekspor nilai PKL mahasiswa sesuai jurusan Anda."
+                                   FontSize="12"
+                                   Foreground="#475569"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Error Banner -->
+                    <Border IsVisible="{Binding HasLoginError}"
+                            Background="#FEF2F2"
+                            BorderBrush="#FECACA"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12,10">
+                        <TextBlock Text="{Binding LoginErrorMessage}"
+                                   Foreground="#B91C1C"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Email / NIP -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Email atau NIP Admin Jurusan"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#1E293B" />
+                        <TextBox x:Name="LoginIdentifierBox"
+                                 Classes="clean-input"
+                                 Text="{Binding LoginIdentifier}"
+                                 PlaceholderText="contoh: admin.ti@pnj.ac.id"
+                                 KeyDown="OnLoginInputKeyDown" />
+                    </StackPanel>
+
+                    <!-- Password -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Password"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#1E293B" />
+                        <TextBox x:Name="LoginPasswordBox"
+                                 Classes="clean-input"
+                                 Text="{Binding LoginPassword}"
+                                 PasswordChar="•"
+                                 PlaceholderText="Masukkan password akun admin"
+                                 KeyDown="OnLoginInputKeyDown" />
+                    </StackPanel>
+
+                    <ProgressBar IsIndeterminate="True"
+                                 Height="3"
+                                 IsVisible="{Binding IsLoading}" />
+
+                    <Button Classes="action-primary"
+                            Content="Masuk sebagai Admin Jurusan"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="14,10"
+                            Command="{Binding LoginCommand}" />
+
+                    <!-- Pengaturan Koneksi Opsional -->
+                    <Expander Header="Pengaturan Koneksi MySQL"
+                              Foreground="#334155"
+                              HorizontalAlignment="Stretch"
+                              IsExpanded="False">
+                        <StackPanel Spacing="6" Margin="0,8,0,0">
+                            <TextBlock Text="Connection String:"
+                                       FontSize="11"
+                                       Foreground="#475569" />
+                            <TextBox Classes="clean-input"
+                                     Text="{Binding ConnectionString}"
+                                     FontSize="12"
+                                     PlaceholderText="Server=127.0.0.1;Port=3306;Database=simpkl;Uid=root;Pwd=;" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== DASHBOARD EXPORT NILAI MAHASISWA ==================== -->
+        <Grid IsVisible="{Binding IsLoggedIn}"
+              RowDefinitions="Auto,Auto,*,Auto"
+              Margin="20"
+              RowSpacing="14">
+
+            <!-- Header & Action Buttons -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Data Nilai PKL Mahasiswa"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A" />
+                        <Border Background="#DBEAFE"
+                                BorderBrush="#93C5FD"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="10,3"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding JurusanBadgeText}"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="#1E3A5F" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding AdminHeaderSubtitle}"
+                               FontSize="12"
+                               Foreground="#475569" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <Button Classes="action-primary"
+                            Content="Muat Data"
+                            Command="{Binding LoadDataCommand}" />
+                    <Button Classes="action-excel"
+                            Content="Export Excel (.xlsx)"
+                            Command="{Binding ExportExcelCommand}" />
+                    <Button Classes="action-pdf"
+                            Content="Export PDF (.pdf)"
+                            Command="{Binding ExportPdfCommand}" />
+                    <Button Classes="action-logout"
+                            Content="Logout"
+                            Command="{Binding LogoutCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Search, Filter & Summary Bar -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+                <TextBox Grid.Column="0"
+                         Classes="clean-input"
+                         Text="{Binding SearchText}"
+                         PlaceholderText="Cari berdasarkan Nama, NIM, atau Grade..."
+                         VerticalContentAlignment="Center" />
+
+                <CheckBox Grid.Column="1"
+                          Content="Hanya yang sudah dinilai"
+                          Foreground="#1E293B"
+                          IsChecked="{Binding OnlyGraded}"
+                          VerticalAlignment="Center" />
+
+                <Border Grid.Column="2"
+                        Background="#FFFFFF"
+                        BorderBrush="#CBD5E1"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Text="Ditampilkan:" FontSize="12" Foreground="#475569" />
+                        <TextBlock Text="{Binding DisplayedCount}" FontSize="12" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="/" FontSize="12" Foreground="#64748B" />
+                        <TextBlock Text="{Binding TotalCount}" FontSize="12" Foreground="#475569" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3"
+                        Background="#FFFFFF"
+                        BorderBrush="#CBD5E1"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Text="Rata-rata Nilai:" FontSize="12" Foreground="#475569" />
+                        <TextBlock Text="{Binding AverageScore}" FontSize="12" FontWeight="Bold" Foreground="#1E3A5F" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Data Table Container -->
+            <Border Grid.Row="2"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    ClipToBounds="True"
+                    Background="White">
+                <Grid RowDefinitions="Auto,Auto,*">
+
+                    <!-- Table Header -->
+                    <Border Grid.Row="0" Background="#1E3A5F" Padding="12,10">
+                        <Grid ColumnDefinitions="60,3.5*,2*,1.2*,1*">
+                            <TextBlock Grid.Column="0" Text="No" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Nama" FontWeight="Bold" Foreground="White" HorizontalAlignment="Left" />
+                            <TextBlock Grid.Column="2" Text="NIM" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="Nilai" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="Grade" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Loading Bar -->
+                    <ProgressBar Grid.Row="1"
+                                 IsIndeterminate="True"
+                                 Height="3"
+                                 IsVisible="{Binding IsLoading}" />
+
+                    <!-- Table Body -->
+                    <Grid Grid.Row="2">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding FilteredItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MahasiswaInternship">
+                                        <Border Classes="table-row"
+                                                BorderBrush="#E2E8F0"
+                                                BorderThickness="0,0,0,1"
+                                                Padding="12,9">
+                                            <Grid ColumnDefinitions="60,3.5*,2*,1.2*,1*">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding No}"
+                                                           Foreground="#334155"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Nama}"
+                                                           Foreground="#0F172A"
+                                                           FontWeight="Medium"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Nim}"
+                                                           Foreground="#334155"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding NilaiDisplay}"
+                                                           Foreground="#0F172A"
+                                                           FontWeight="SemiBold"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <Border Grid.Column="4"
+                                                        Background="#E0F2FE"
+                                                        CornerRadius="4"
+                                                        Padding="8,2"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Grade}"
+                                                               Foreground="#0369A1"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Empty State -->
+                        <StackPanel IsVisible="{Binding ShowEmptyState}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="6">
+                            <TextBlock Text="Belum ada data mahasiswa yang ditampilkan"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#475569"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Coba ubah filter pencarian atau klik Muat Data untuk menyegarkan dari database simpkl."
+                                       FontSize="12"
+                                       Foreground="#64748B"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Status Footer -->
+            <Border Grid.Row="3"
+                    Background="#FFFFFF"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,8">
+                <TextBlock Text="{Binding StatusMessage}"
+                           Classes="status-text"
+                           Classes.status-error="{Binding IsError}"
+                           FontSize="12"
+                           TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+
+    </Grid>
+</Window>

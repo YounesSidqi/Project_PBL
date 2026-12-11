@@ -154,10 +154,11 @@
     ],
     [
       'id' => 'admin_cetak_nilai',
-      'label' => 'Print / PDF Nilai Prodi',
-      'sublabel' => 'Daftar mahasiswa, nilai & grade prodi',
-      'icon' => 'picture_as_pdf',
-      'route' => route('admin.mahasiswa.cetak-nilai'),
+      'label' => 'Export Nilai (PKLEXPORT)',
+      'sublabel' => 'Jalankan aplikasi export nilai',
+      'icon' => 'open_in_new',
+      'route' => route('admin.pklexport.launch'),
+      'method' => 'POST',
       'badge' => ($user && $user->effective_jurusan ? $user->effective_jurusan : null),
       'badgeClass' => 'bg-blue-100 text-[#0056B3] font-bold',
     ],
@@ -408,6 +409,25 @@
               </div>
               <span class="material-symbols-outlined text-[15px] text-slate-400 shrink-0">lock</span>
             </div>
+          @elseif(($item['method'] ?? 'GET') === 'POST')
+            <form method="POST" action="{{ $item['route'] }}" class="m-0">
+              @csrf
+              <button type="submit"
+                      data-nav-item="{{ $item['id'] }}"
+                      class="w-full text-left sidebar-nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all relative text-slate-700 hover:text-[#0056B3] hover:bg-slate-50 font-medium">
+                <span class="material-symbols-outlined sidebar-nav-icon text-[19px] transition-colors shrink-0 text-slate-400 group-hover:text-[#0056B3]">
+                  {{ $item['icon'] }}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="truncate block font-semibold leading-snug">{{ $item['label'] }}</span>
+                </div>
+                @if(!empty($item['badge']))
+                  <span class="sidebar-nav-badge text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 {{ $item['badgeClass'] }}">
+                    {{ $item['badge'] }}
+                  </span>
+                @endif
+              </button>
+            </form>
           @else
             <a href="{{ $item['route'] }}"
                data-nav-item="{{ $item['id'] }}"
