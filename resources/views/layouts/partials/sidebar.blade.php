@@ -284,15 +284,6 @@
       'badgeClass' => '',
       'locked' => !$mhsHasDosenStep,
     ],
-    [
-      'id' => 'change_password',
-      'label' => 'Ubah Password',
-      'icon' => 'key',
-      'route' => route('password.edit'),
-      'badge' => null,
-      'badgeClass' => '',
-      'locked' => false,
-    ],
   ];
 
   $dosenId = ($user && $user->role === 'dosen') ? $user->id : (\App\Models\User::where('role', 'dosen')->value('id') ?? 1);
@@ -451,7 +442,13 @@
   </div>
 
   <!-- User Account Footer Profile -->
-  <div class="p-3.5 border-t border-slate-100 bg-slate-50/60">
+  <div class="p-3.5 border-t border-slate-100 bg-slate-50/60 space-y-2.5">
+    <a href="{{ route('password.edit') }}"
+       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'change_password' ? 'bg-[#0056B3] text-white shadow-sm' : 'bg-white text-slate-700 hover:text-[#0056B3] hover:bg-blue-50/60 border border-slate-200/80' }}">
+      <span class="material-symbols-outlined text-[17px] {{ $active === 'change_password' ? 'text-white' : 'text-slate-400' }}">key</span>
+      <span>Ubah Password</span>
+    </a>
+
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#0056B3] to-[#02796B] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">

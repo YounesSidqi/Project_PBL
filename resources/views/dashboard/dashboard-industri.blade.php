@@ -18,7 +18,7 @@
         {{ $industri->nama_perusahaan ?? 'Mitra Industri PKL' }}
       </h1>
       <p class="text-xs text-teal-100/80 mt-0.5">
-        {{ $industri->bidang_usaha ?: 'Teknologi Informasi' }} • {{ $industri->kota ?: 'Indonesia' }}
+        {{ $industri?->bidang_usaha ?: 'Teknologi Informasi' }} • {{ $industri?->kota ?: 'Indonesia' }}
       </p>
     </div>
   </div>

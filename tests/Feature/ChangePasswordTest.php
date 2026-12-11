@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Industri;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -119,5 +120,72 @@ class ChangePasswordTest extends TestCase
 
         // Password lama tetap tidak berubah
         $this->assertTrue(Hash::check('password123', $mahasiswa->fresh()->password));
+    }
+
+    public function test_all_roles_can_see_menu_and_change_password_independently(): void
+    {
+        $roles = [
+            ['role' => 'mahasiswa', 'dashboard' => 'dashboard.mahasiswa', 'loginRole' => 'mahasiswa', 'identifier' => '2107411091'],
+            ['role' => 'dosen', 'dashboard' => 'dashboard.dosen', 'loginRole' => 'dosen', 'identifier' => '198503152010121091'],
+            ['role' => 'industri', 'dashboard' => 'dashboard.industri', 'loginRole' => 'dudi', 'identifier' => 'DUDI-0091'],
+            ['role' => 'admin', 'dashboard' => 'dashboard.admin', 'loginRole' => 'admin', 'identifier' => 'ADM-TI-091'],
+            ['role' => 'kps', 'dashboard' => 'dashboard.kps', 'loginRole' => 'kps', 'identifier' => 'KPS-TI-091'],
+        ];
+
+        foreach ($roles as $config) {
+            $user = User::factory()->create([
+                'role' => $config['role'],
+                'jurusan' => $config['role'] === 'industri' ? null : 'TI',
+                'identifier' => $config['identifier'],
+                'password' => Hash::make('password123'),
+            ]);
+
+            if ($config['role'] === 'industri') {
+                Industri::create([
+                    'user_id' => $user->id,
+                    'nama_perusahaan' => 'PT Mitra Pengujian',
+                    'bidang_usaha' => 'Teknologi Informasi',
+                    'kota' => 'Jakarta',
+                    'status_verifikasi' => 'acc',
+                ]);
+            }
+
+            $newPassword = 'passwordBaru_'.$config['role'];
+
+            // Dashboard setiap role menampilkan tombol Ubah Password
+            $this->actingAs($user)
+                ->get(route($config['dashboard']))
+                ->assertOk()
+                ->assertSee('Ubah Password')
+                ->assertSee(route('password.edit'), false);
+
+            // Setiap role dapat membuka halaman dan mengubah password sendiri
+            $this->actingAs($user)
+                ->get(route('password.edit'))
+                ->assertOk()
+                ->assertSee('Ubah Password');
+
+            $this->actingAs($user)
+                ->put(route('password.update'), [
+                    'current_password' => 'password123',
+                    'password' => $newPassword,
+                    'password_confirmation' => $newPassword,
+                ])
+                ->assertRedirect(route('password.edit'))
+                ->assertSessionHas('success');
+
+            $this->assertTrue(Hash::check($newPassword, $user->fresh()->password));
+
+            // Logout dan verifikasi login dengan password baru
+            $this->post(route('logout'))->assertRedirect(route('login'));
+
+            $this->post(route('login.post'), [
+                'identifier' => $config['identifier'],
+                'password' => $newPassword,
+                'role' => $config['loginRole'],
+            ])->assertRedirect(route($config['dashboard']));
+
+            $this->post(route('logout'));
+        }
     }
 }
