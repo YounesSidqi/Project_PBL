@@ -86,9 +86,24 @@
 
 @php
   $isLockedF6 = (bool) ($evalF6?->is_locked ?? false);
+  $isWaitingIndustriF5 = ! $evalF5;
+  $isDisabledF6 = $isLockedF6 || $isWaitingIndustriF5;
 @endphp
 
-@if($isLockedF6)
+@if($isWaitingIndustriF5)
+  <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-amber-600 text-[20px] shrink-0">lock_clock</span>
+      <div>
+        <strong class="block text-amber-900">Penilaian terkunci — menunggu pihak industri mengisi penilaian terlebih dahulu.</strong>
+        <span class="text-amber-800">Form penilaian akhir (Form F6) akan terbuka secara otomatis setelah Pembimbing Industri menyimpan nilai Form F5 untuk mahasiswa ini.</span>
+      </div>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-900 font-bold text-[11px] shrink-0 self-start sm:self-auto">
+      Menunggu F5 Industri
+    </span>
+  </div>
+@elseif($isLockedF6)
   <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center justify-between gap-2 text-xs text-rose-900">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-rose-600 text-[18px]">lock</span>
@@ -108,7 +123,7 @@
 @endif
 
 <!-- Form Evaluasi F6 -->
-<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-6">
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-6 {{ $isWaitingIndustriF5 ? 'opacity-75' : '' }}">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
     <div>
       <h3 class="text-base font-bold font-heading text-slate-900">Rubrik Evaluasi Akademik KUK (Total Maksimal 100 | Bobot 60%)</h3>
@@ -126,7 +141,7 @@
     </div>
   </div>
 
-  @if($evalF6 && !$isLockedF6)
+  @if($evalF6 && !$isDisabledF6)
     <form id="form-lock-f6" method="POST" action="{{ route('dosen.evaluasi_f6.lock', $selectedPengajuan->id) }}" class="hidden">
       @csrf
     </form>
@@ -142,19 +157,19 @@
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">1.1 Kesesuaian Judul &amp; Isi</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_kesesuaian_judul" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_kesesuaian_judul', ($evalF6 && $evalF6->skor_kesesuaian_judul <= 10) ? $evalF6->skor_kesesuaian_judul : 9) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_kesesuaian_judul" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_kesesuaian_judul', ($evalF6 && $evalF6->skor_kesesuaian_judul <= 10) ? $evalF6->skor_kesesuaian_judul : 9) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">1.2 Tata Bahasa &amp; EYD</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_tata_bahasa" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_tata_bahasa', ($evalF6 && $evalF6->skor_tata_bahasa <= 10) ? $evalF6->skor_tata_bahasa : 8) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_tata_bahasa" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_tata_bahasa', ($evalF6 && $evalF6->skor_tata_bahasa <= 10) ? $evalF6->skor_tata_bahasa : 8) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">1.3 Kepatuhan Format</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_format_laporan" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_format_laporan', ($evalF6 && $evalF6->skor_format_laporan <= 10) ? $evalF6->skor_format_laporan : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_format_laporan" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_format_laporan', ($evalF6 && $evalF6->skor_format_laporan <= 10) ? $evalF6->skor_format_laporan : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#0056B3] p-2 text-center">
         </div>
       </div>
     </div>
@@ -166,25 +181,25 @@
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">2.1 Penguasaan Materi</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_pengetahuan" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_pengetahuan', ($evalF6 && $evalF6->skor_pengetahuan <= 10) ? $evalF6->skor_pengetahuan : 9) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_pengetahuan" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_pengetahuan', ($evalF6 && $evalF6->skor_pengetahuan <= 10) ? $evalF6->skor_pengetahuan : 9) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">2.2 Tanya Jawab</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_tanya_jawab" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_tanya_jawab', ($evalF6 && $evalF6->skor_tanya_jawab <= 10) ? $evalF6->skor_tanya_jawab : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_tanya_jawab" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_tanya_jawab', ($evalF6 && $evalF6->skor_tanya_jawab <= 10) ? $evalF6->skor_tanya_jawab : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">2.3 Etika &amp; Sikap</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_etika" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_etika', ($evalF6 && $evalF6->skor_etika <= 10) ? $evalF6->skor_etika : 9.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_etika" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_etika', ($evalF6 && $evalF6->skor_etika <= 10) ? $evalF6->skor_etika : 9.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">2.4 Justifikasi Solusi</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 10</span>
-          <input type="number" step="0.5" min="5" max="10" name="skor_justifikasi" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_justifikasi', ($evalF6 && $evalF6->skor_justifikasi <= 10) ? $evalF6->skor_justifikasi : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
+          <input type="number" step="0.5" min="5" max="10" name="skor_justifikasi" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_justifikasi', ($evalF6 && $evalF6->skor_justifikasi <= 10) ? $evalF6->skor_justifikasi : 8.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-[#02796B] p-2 text-center">
         </div>
       </div>
     </div>
@@ -196,13 +211,13 @@
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">3.1 Rutinitas Bimbingan (Min. 8 Sesi)</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 15</span>
-          <input type="number" step="0.5" min="5" max="15" name="skor_rutinitas_bimbingan" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_rutinitas_bimbingan', ($evalF6 && $evalF6->skor_rutinitas_bimbingan <= 15) ? $evalF6->skor_rutinitas_bimbingan : 14) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-purple-800 p-2 text-center">
+          <input type="number" step="0.5" min="5" max="15" name="skor_rutinitas_bimbingan" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_rutinitas_bimbingan', ($evalF6 && $evalF6->skor_rutinitas_bimbingan <= 15) ? $evalF6->skor_rutinitas_bimbingan : 14) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-purple-800 p-2 text-center">
         </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label class="block text-xs font-bold text-slate-700 mb-1">3.2 Progres Capaian Magang</label>
           <span class="block text-[10px] text-slate-400 mb-1.5">Rentang: 5 – 15</span>
-          <input type="number" step="0.5" min="5" max="15" name="skor_progres" required {{ $isLockedF6 ? 'disabled readonly' : '' }} value="{{ old('skor_progres', ($evalF6 && $evalF6->skor_progres <= 15) ? $evalF6->skor_progres : 13.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-purple-800 p-2 text-center">
+          <input type="number" step="0.5" min="5" max="15" name="skor_progres" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} value="{{ old('skor_progres', ($evalF6 && $evalF6->skor_progres <= 15) ? $evalF6->skor_progres : 13.5) }}" class="f6-score-input w-full text-sm rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-purple-800 p-2 text-center">
         </div>
       </div>
     </div>
@@ -212,7 +227,7 @@
       <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
         D. Catatan Evaluasi Dosen <span class="text-rose-500">*</span>
       </label>
-      <textarea name="catatan_dosen" rows="3" required {{ $isLockedF6 ? 'disabled readonly' : '' }} placeholder="Tuliskan catatan evaluasi atau revisi akhir laporan..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#0056B3]/20 focus:border-[#0056B3]">{{ old('catatan_dosen', $evalF6?->catatan_dosen) }}</textarea>
+      <textarea name="catatan_dosen" rows="3" required {{ $isDisabledF6 ? 'disabled readonly' : '' }} placeholder="Tuliskan catatan evaluasi atau revisi akhir laporan..." class="w-full text-xs rounded-xl border border-slate-300 p-3 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-[#0056B3]/20 focus:border-[#0056B3]">{{ old('catatan_dosen', $evalF6?->catatan_dosen) }}</textarea>
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -223,7 +238,12 @@
         </a>
       @endif
 
-      @if($isLockedF6)
+      @if($isWaitingIndustriF5)
+        <button type="button" disabled class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs inline-flex items-center gap-1.5 cursor-not-allowed">
+          <span class="material-symbols-outlined text-[16px]">lock_clock</span>
+          <span>Terkunci (Menunggu Nilai Industri)</span>
+        </button>
+      @elseif($isLockedF6)
         <span class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs inline-flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[16px]">lock</span>
           <span>Nilai F6 Terkunci</span>

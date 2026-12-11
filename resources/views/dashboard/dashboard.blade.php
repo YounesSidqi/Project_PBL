@@ -304,11 +304,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-amber-200/70 text-xs">
-            <div class="bg-white/80 p-2.5 rounded-lg border border-amber-200/60">
-              <span class="text-[10px] text-slate-400 font-bold uppercase block">Nama &amp; NIM</span>
-              <span class="font-bold text-slate-800">{{ Auth::user()->name }} ({{ Auth::user()->identifier }})</span>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-amber-200/70 text-xs">
             <div class="bg-white/80 p-2.5 rounded-lg border border-amber-200/60">
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Perusahaan Tujuan</span>
               <span class="font-bold text-slate-800 block truncate">{{ $pengajuanAktif->nama_perusahaan_surat ?: '-' }}</span>
@@ -326,7 +322,7 @@
                 @if($pengajuanAktif->tanggal_mulai && $pengajuanAktif->tanggal_selesai)
                   {{ $pengajuanAktif->tanggal_mulai->format('d M Y') }} – {{ $pengajuanAktif->tanggal_selesai->format('d M Y') }}
                 @else
-                  Semester Genap 2026
+                  {{ $pengajuanAktif->periode_magang ?: '2025/2026 Genap' }}
                 @endif
               </span>
             </div>
@@ -731,83 +727,66 @@
       </button>
     </div>
 
-    <form method="POST" action="{{ route('mahasiswa.request-surat') }}" class="space-y-3.5">
+    <form method="POST" action="{{ route('mahasiswa.request-surat') }}" id="form-surat-pengantar" class="space-y-3.5" onsubmit="return validateSuratMinSixMonths()">
       @csrf
       <input type="hidden" name="tahap" value="surat_pengantar">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-          <input type="text" name="name" required value="{{ Auth::user()->name }}" placeholder="Nama Lengkap Mahasiswa" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+      @if($errors->any() && old('tahap') === 'surat_pengantar')
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-0.5">
+          @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+          @endforeach
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-rose-500">*</span></label>
-          <input type="text" name="identifier" required value="{{ Auth::user()->identifier }}" placeholder="Nomor Induk Mahasiswa" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 font-mono focus:bg-white focus:outline-none focus:border-[#0056B3]">
-        </div>
-      </div>
+      @endif
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-rose-500">*</span></label>
-          <input type="text" name="prodi" required value="{{ Auth::user()->prodi ?? 'Teknik Informatika (D4)' }}" placeholder="Program Studi" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
-          <input type="text" name="phone" required value="{{ Auth::user()->phone }}" placeholder="0812xxxxxxxx" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Kelas <span class="text-rose-500">*</span></label>
-          <input type="text" name="kelas" required value="{{ Auth::user()->kelas }}" placeholder="Contoh: TI-6A" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Angkatan <span class="text-rose-500">*</span></label>
-          <input type="text" name="angkatan" required value="{{ Auth::user()->angkatan ?? '2023' }}" placeholder="Contoh: 2023" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Periode Magang <span class="text-rose-500">*</span></label>
-          <select name="periode_magang" required class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
-            <option value="">-- Pilih Periode --</option>
-            @foreach(\App\Models\PengajuanMagang::PERIODE_LIST as $periodeOpt)
-              <option value="{{ $periodeOpt }}" {{ ($pengajuanAktif?->periode_magang ?? \App\Models\PengajuanMagang::DEFAULT_PERIODE) === $periodeOpt ? 'selected' : '' }}>
-                {{ $periodeOpt }}
-              </option>
-            @endforeach
-          </select>
-        </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Periode Magang <span class="text-rose-500">*</span></label>
+        <select name="periode_magang" required class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+          <option value="">-- Pilih Periode --</option>
+          @foreach(\App\Models\PengajuanMagang::PERIODE_LIST as $periodeOpt)
+            <option value="{{ $periodeOpt }}" {{ old('periode_magang', $pengajuanAktif?->periode_magang ?? \App\Models\PengajuanMagang::DEFAULT_PERIODE) === $periodeOpt ? 'selected' : '' }}>
+              {{ $periodeOpt }}
+            </option>
+          @endforeach
+        </select>
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan Tujuan <span class="text-rose-500">*</span></label>
-        <input type="text" name="nama_perusahaan" required value="{{ $pengajuanAktif?->nama_perusahaan_surat ?? '' }}" placeholder="Contoh: PT Telekomunikasi Seluler (Telkomsel)" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+        <input type="text" name="nama_perusahaan" required value="{{ old('nama_perusahaan', $pengajuanAktif?->nama_perusahaan_surat ?? '') }}" placeholder="Contoh: PT Telekomunikasi Seluler (Telkomsel)" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Perusahaan Tujuan <span class="text-rose-500">*</span></label>
-        <textarea name="alamat_perusahaan" rows="2" required placeholder="Alamat lengkap perusahaan tujuan surat pengantar..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">{{ $pengajuanAktif?->alamat_perusahaan_surat ?? '' }}</textarea>
+        <textarea name="alamat_perusahaan" rows="2" required placeholder="Alamat lengkap perusahaan tujuan surat pengantar..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">{{ old('alamat_perusahaan', $pengajuanAktif?->alamat_perusahaan_surat ?? '') }}</textarea>
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Posisi / Bidang PKL yang Diminati <span class="text-rose-500">*</span></label>
-        <input type="text" name="posisi_magang" required value="{{ $pengajuanAktif?->posisi_magang ?? '' }}" placeholder="Contoh: Software Engineer / Network Engineer Intern" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+        <input type="text" name="posisi_magang" required value="{{ old('posisi_magang', $pengajuanAktif?->posisi_magang ?? '') }}" placeholder="Contoh: Software Engineer / Network Engineer Intern" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Tanggal Mulai <span class="text-rose-500">*</span></label>
-          <input type="date" name="tanggal_mulai" required value="{{ $pengajuanAktif?->tanggal_mulai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+          <label for="surat_tanggal_mulai" class="block text-xs font-bold text-slate-700 mb-1">Rencana Tanggal Mulai <span class="text-rose-500">*</span></label>
+          <input type="date" id="surat_tanggal_mulai" name="tanggal_mulai" required onchange="validateSuratMinSixMonths()" value="{{ old('tanggal_mulai', $pengajuanAktif?->tanggal_mulai?->format('Y-m-d') ?? '') }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Tanggal Selesai <span class="text-rose-500">*</span></label>
-          <input type="date" name="tanggal_selesai" required value="{{ $pengajuanAktif?->tanggal_selesai?->format('Y-m-d') ?? '' }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
+          <label for="surat_tanggal_selesai" class="block text-xs font-bold text-slate-700 mb-1">Rencana Tanggal Selesai (Min. 6 Bulan) <span class="text-rose-500">*</span></label>
+          <input type="date" id="surat_tanggal_selesai" name="tanggal_selesai" required onchange="validateSuratMinSixMonths()" value="{{ old('tanggal_selesai', $pengajuanAktif?->tanggal_selesai?->format('Y-m-d') ?? '') }}" class="w-full text-xs rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#0056B3]">
         </div>
       </div>
 
+      <p id="surat-duration-error" class="hidden text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+      @if(old('tahap') === 'surat_pengantar')
+        @error('tanggal_selesai')
+          <p class="text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+        @enderror
+      @endif
+
       <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
         <button type="button" onclick="closeModalSuratPengantar()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] text-white font-bold text-xs">Kirim Pengajuan Surat</button>
+        <button type="submit" id="btn-submit-surat-pengantar" class="px-5 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs">Kirim Pengajuan Surat</button>
       </div>
     </form>
   </div>
@@ -1039,10 +1018,59 @@
 
 @push('scripts')
 <script>
+  function addSixMonthsDateStr(dateStr) {
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return '';
+    const [year, month, day] = parts;
+    const targetMonthIndex = (month - 1) + 6;
+    const targetYear = year + Math.floor(targetMonthIndex / 12);
+    const normalizedMonth = targetMonthIndex % 12;
+    const maxDayInMonth = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+    const clampedDay = Math.min(day, maxDayInMonth);
+    const mm = String(normalizedMonth + 1).padStart(2, '0');
+    const dd = String(clampedDay).padStart(2, '0');
+    return `${targetYear}-${mm}-${dd}`;
+  }
+
+  function validateSuratMinSixMonths() {
+    const startInput = document.getElementById('surat_tanggal_mulai');
+    const endInput = document.getElementById('surat_tanggal_selesai');
+    const errorBox = document.getElementById('surat-duration-error');
+    const submitBtn = document.getElementById('btn-submit-surat-pengantar');
+    if (!startInput || !endInput || !errorBox || !submitBtn) return true;
+
+    if (startInput.value) {
+      const minEnd = addSixMonthsDateStr(startInput.value);
+      if (minEnd) {
+        endInput.min = minEnd;
+      }
+      if (endInput.value && minEnd && endInput.value < minEnd) {
+        errorBox.textContent = `Durasi periode magang minimal 6 bulan. Tanggal selesai paling awal: ${minEnd}.`;
+        errorBox.classList.remove('hidden');
+        submitBtn.disabled = true;
+        return false;
+      }
+    }
+
+    errorBox.textContent = '';
+    errorBox.classList.add('hidden');
+    submitBtn.disabled = false;
+    return true;
+  }
+
   function openModalSuratPengantar() {
     const modal = document.getElementById('modal-ajukan-surat');
-    if (modal) modal.classList.remove('hidden');
+    if (modal) {
+      modal.classList.remove('hidden');
+      validateSuratMinSixMonths();
+    }
   }
+
+  @if($errors->any() && old('tahap') === 'surat_pengantar')
+    document.addEventListener('DOMContentLoaded', () => {
+      openModalSuratPengantar();
+    });
+  @endif
 
   function closeModalSuratPengantar() {
     const modal = document.getElementById('modal-ajukan-surat');

@@ -245,7 +245,9 @@ Route::middleware('auth')->group(function () {
     // Form F4 Sesi Bimbingan
     Route::post('/pengajuan/{pengajuan}/bimbingan-f4', [BimbinganF4Controller::class, 'store'])->name('bimbingan_f4.store');
     Route::put('/bimbingan-f4/{bimbingan}', [BimbinganF4Controller::class, 'update'])->name('bimbingan_f4.update');
+    Route::post('/bimbingan-f4/{bimbingan}/upload-dokumentasi', [BimbinganF4Controller::class, 'uploadDokumentasi'])->name('bimbingan_f4.upload_dokumentasi');
     Route::get('/bimbingan-f4/{bimbingan}/foto', [BimbinganF4Controller::class, 'fotoPertemuan'])->name('bimbingan_f4.foto');
+    Route::post('/bimbingan-f4/accept-all', [BimbinganF4Controller::class, 'acceptAll'])->name('bimbingan_f4.accept_all');
     Route::post('/bimbingan-f4/{bimbingan}/approve', [BimbinganF4Controller::class, 'approve'])->name('bimbingan_f4.approve');
     Route::post('/bimbingan-f4/{bimbingan}/mulai', [BimbinganF4Controller::class, 'mulai'])->name('bimbingan_f4.mulai');
     Route::post('/bimbingan-f4/{bimbingan}/selesai', [BimbinganF4Controller::class, 'selesai'])->name('bimbingan_f4.selesai');

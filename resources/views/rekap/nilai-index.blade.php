@@ -152,7 +152,7 @@
       <select name="jurusan" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
         <option value="">Semua Jurusan</option>
         @foreach($jurusanOptions as $opt)
-          <option value="{{ $opt }}" {{ $filters['jurusan'] === $opt ? 'selected' : '' }}>Jurusan {{ $opt }}</option>
+          <option value="{{ $opt }}" {{ $filters['jurusan'] === $opt ? 'selected' : '' }}>Prodi {{ $opt }}</option>
         @endforeach
       </select>
     @else
@@ -204,7 +204,7 @@
             <td class="py-3 px-4 font-semibold text-slate-800">{{ $rk['periode_magang'] }}</td>
             <td class="py-3 px-4">
               <div class="font-bold text-slate-900">{{ $rk['kelas'] }}</div>
-              <div class="text-[11px] text-slate-400">Jurusan {{ $rk['jurusan'] }} • Angkatan {{ $rk['angkatan'] }}</div>
+              <div class="text-[11px] text-slate-400">Prodi {{ $rk['jurusan'] }} • Angkatan {{ $rk['angkatan'] }}</div>
             </td>
             <td class="py-3 px-4 text-center font-bold text-slate-800">{{ $rk['jumlah_mahasiswa'] }}</td>
             <td class="py-3 px-4 text-center font-mono font-semibold text-[#02796B]">{{ number_format($rk['avg_f5'], 1) }}</td>

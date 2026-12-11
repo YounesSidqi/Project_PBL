@@ -124,7 +124,7 @@ class KpsController extends Controller
     public function approveF1(Request $request, F1Application $application): RedirectResponse
     {
         if (in_array($application->status, [F1Application::STATUS_PENDING_ADMIN, F1Application::STATUS_REVISION_REQUESTED], true)) {
-            return redirect()->back()->with('error', 'Pengajuan ini masih menunggu proses plotting atau revisi dari Admin Jurusan dan belum dapat di-approve.');
+            return redirect()->back()->with('error', 'Pengajuan ini masih menunggu proses plotting atau revisi dari Admin Prodi dan belum dapat di-approve.');
         }
 
         $dosen = User::where('id', $application->dosen_id)->where('role', 'dosen')->firstOrFail();
@@ -235,7 +235,7 @@ class KpsController extends Controller
         }
 
         return redirect()->route('dashboard.kps', ['tab' => 'plotting'])
-            ->with('info', "Permintaan revisi plotting untuk mahasiswa {$application->student->name} telah dikirimkan kembali ke Admin Jurusan beserta catatan KPS.");
+            ->with('info', "Permintaan revisi plotting untuk mahasiswa {$application->student->name} telah dikirimkan kembali ke Admin Prodi beserta catatan KPS.");
     }
 
     /**

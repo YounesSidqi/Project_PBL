@@ -75,7 +75,7 @@ class AuthController extends Controller
                 $userExists = User::where($field, $identifier)->first();
                 if ($userExists && ! in_array($userExists->role, ['admin', 'kps'])) {
                     throw ValidationException::withMessages([
-                        'identifier' => 'Akun ini bukan merupakan akun KPS / Admin Jurusan.',
+                        'identifier' => 'Akun ini bukan merupakan akun KPS / Admin Prodi.',
                     ]);
                 }
             } else {

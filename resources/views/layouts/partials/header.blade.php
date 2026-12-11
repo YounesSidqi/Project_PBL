@@ -6,7 +6,7 @@
   $identifier = $user->identifier ?? '-';
 
   $roleBadge = match ($role) {
-    'admin' => 'Admin Jurusan',
+    'admin' => 'Admin Prodi',
     'kps' => 'KPS',
     'industri', 'dudi' => 'Mitra DUDI',
     'dosen' => 'Dosen Pembimbing',

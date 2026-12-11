@@ -104,7 +104,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
     <div>
       <h3 class="text-sm font-bold font-heading text-slate-800">Riwayat &amp; Pengajuan Bimbingan</h3>
-      <p class="text-[11px] text-slate-500 mt-0.5">Setiap pertemuan wajib menyertakan tanggal pertemuan, catatan pertemuan, progres laporan, dan foto dokumentasi.</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Ajukan tanggal pertemuan terlebih dahulu. Upload foto dokumentasi dibuka setelah dosen menandai bimbingan selesai.</p>
     </div>
     <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg self-start sm:self-auto">
       {{ $totalSessions }} Selesai / {{ $bimbingans->count() }} Total
@@ -121,7 +121,7 @@
     <div class="text-center py-10 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
       <span class="material-symbols-outlined text-3xl text-slate-300 mb-1.5 block">history_edu</span>
       <h4 class="text-sm font-bold text-slate-700">Belum Ada Pengajuan atau Catatan Bimbingan</h4>
-      <p class="text-xs text-slate-500 mt-0.5">Klik tombol "Ajukan Bimbingan" di atas untuk mengisi tanggal pertemuan, catatan, dan foto dokumentasi.</p>
+      <p class="text-xs text-slate-500 mt-0.5">Klik tombol "Ajukan Bimbingan" di atas untuk mengajukan jadwal pertemuan ke dosen pembimbing.</p>
     </div>
   @else
     <div class="space-y-3">
@@ -286,11 +286,11 @@
             @endif
 
             @if($sesi->foto_pertemuan)
-              <div class="bg-white p-3 rounded-xl border border-slate-200/70 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[15px] text-[#0056B3]">photo_camera</span>
-                    <span>Foto Dokumentasi Pertemuan</span>
+              <div class="bg-white p-3 rounded-xl border border-emerald-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-emerald-800 inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-emerald-600">verified</span>
+                    <span>Foto Dokumentasi Pertemuan (Terkirim)</span>
                   </span>
                   <a href="{{ route('bimbingan_f4.foto', $sesi->id) }}" target="_blank" class="text-[11px] font-bold text-[#0056B3] hover:underline inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px]">open_in_new</span>
@@ -300,6 +300,40 @@
                 <a href="{{ route('bimbingan_f4.foto', $sesi->id) }}" target="_blank" class="block w-full max-w-xs overflow-hidden rounded-lg border border-slate-200 hover:opacity-95 transition-opacity">
                   <img src="{{ route('bimbingan_f4.foto', $sesi->id) }}" alt="Dokumentasi Bimbingan Sesi #{{ $sesi->sesi_ke }}" class="w-full h-40 object-cover">
                 </a>
+              </div>
+            @elseif($isSelesai)
+              <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-200 space-y-2.5">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-[#0056B3]">
+                  <span class="material-symbols-outlined text-[16px]">add_a_photo</span>
+                  <span>Upload Foto Dokumentasi Pertemuan (Wajib setelah Bimbingan Selesai)</span>
+                </div>
+                <form method="POST" action="{{ route('bimbingan_f4.upload_dokumentasi', $sesi->id) }}" enctype="multipart/form-data" class="space-y-2.5">
+                  @csrf
+                  <input
+                    id="upload_foto_sesi_{{ $sesi->id }}"
+                    type="file"
+                    name="foto_pertemuan"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                    onchange="handlePostSessionPhotoSelect(this, 'post_foto_preview_wrap_{{ $sesi->id }}', 'post_foto_preview_{{ $sesi->id }}', 'btn_submit_foto_{{ $sesi->id }}')"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-[#0056B3] hover:file:bg-blue-200 border border-blue-200 rounded-xl p-1.5 bg-white"
+                  >
+                  <div id="post_foto_preview_wrap_{{ $sesi->id }}" class="hidden">
+                    <img id="post_foto_preview_{{ $sesi->id }}" src="" alt="Pratinjau Dokumentasi Sesi #{{ $sesi->sesi_ke }}" class="w-full max-w-xs max-h-40 object-cover rounded-lg border border-slate-200">
+                  </div>
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] text-slate-500">Format JPG, PNG, WEBP (Maks. 5MB). Pilih foto untuk mengaktifkan tombol Submit.</span>
+                    <button
+                      type="submit"
+                      id="btn_submit_foto_{{ $sesi->id }}"
+                      disabled
+                      class="px-4 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+                    >
+                      <span class="material-symbols-outlined text-[15px]">cloud_upload</span>
+                      <span>Submit Dokumentasi</span>
+                    </button>
+                  </div>
+                </form>
               </div>
             @endif
 
@@ -335,7 +369,7 @@
         </button>
       </div>
 
-      <form method="POST" action="{{ route('bimbingan_f4.store', $pengajuan->id) }}" enctype="multipart/form-data" class="space-y-3.5 mt-4">
+      <form method="POST" action="{{ route('bimbingan_f4.store', $pengajuan->id) }}" class="space-y-3.5 mt-4">
         @csrf
         <div>
           <label for="create_tanggal_bimbingan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pertemuan <span class="text-rose-500">*</span></label>
@@ -357,14 +391,9 @@
           <textarea id="create_progres_laporan" name="progres_laporan" rows="2" required placeholder="Contoh: Draft Bab III selesai 70%, siap direview" class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]">{{ old('progres_laporan') }}</textarea>
         </div>
 
-        <div>
-          <label for="create_foto_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span class="text-rose-500">*</span></label>
-          <input id="create_foto_pertemuan" type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" required onchange="previewSelectedImage(this, 'create_foto_preview_wrap', 'create_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
-          <span class="text-[11px] text-slate-400 mt-1 block">Format: JPG, PNG, atau WEBP (Maks. 5MB).</span>
-          <div id="create_foto_preview_wrap" class="hidden mt-2">
-            <img id="create_foto_preview" src="" alt="Pratinjau Foto Pertemuan" class="w-full max-h-44 object-cover rounded-xl border border-slate-200">
-          </div>
-        </div>
+        <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          Foto dokumentasi pertemuan akan diunggah setelah dosen menandai sesi bimbingan selesai.
+        </p>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeCreateBimbinganModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
@@ -400,7 +429,7 @@
         <p id="editCatatanRevisiText" class="leading-relaxed whitespace-pre-line"></p>
       </div>
 
-      <form id="formEditBimbinganF4" method="POST" action="#" enctype="multipart/form-data" class="space-y-3.5 mt-4">
+      <form id="formEditBimbinganF4" method="POST" action="#" class="space-y-3.5 mt-4">
         @csrf
         @method('PUT')
 
@@ -424,15 +453,6 @@
           <textarea id="edit_progres_laporan" name="progres_laporan" rows="2" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-[#0056B3] focus:ring-[#0056B3]"></textarea>
         </div>
 
-        <div>
-          <label for="edit_foto_pertemuan" class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span id="edit_foto_req_mark" class="text-rose-500">*</span></label>
-          <input id="edit_foto_pertemuan" type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" required onchange="previewSelectedImage(this, 'edit_foto_preview_wrap', 'edit_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
-          <span id="edit_foto_help" class="text-[11px] text-slate-400 mt-1 block">Format: JPG, PNG, atau WEBP (Maks. 5MB).</span>
-          <div id="edit_foto_preview_wrap" class="hidden mt-2">
-            <img id="edit_foto_preview" src="" alt="Pratinjau Foto Pertemuan" class="w-full max-h-44 object-cover rounded-xl border border-slate-200">
-          </div>
-        </div>
-
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeEditBimbinganModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
             Batal
@@ -450,18 +470,27 @@
 
 @push('scripts')
 <script>
-  function previewSelectedImage(input, wrapId, imgId) {
+  function handlePostSessionPhotoSelect(input, wrapId, imgId, submitBtnId) {
     const wrap = document.getElementById(wrapId);
     const img = document.getElementById(imgId);
-    if (!wrap || !img) return;
+    const submitBtn = document.getElementById(submitBtnId);
 
     if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        img.src = e.target.result;
-        wrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(input.files[0]);
+      if (submitBtn) submitBtn.disabled = false;
+      if (wrap && img) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          img.src = e.target.result;
+          wrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    } else {
+      if (submitBtn) submitBtn.disabled = true;
+      if (wrap && img) {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
     }
   }
 
@@ -484,26 +513,6 @@
     document.getElementById('edit_materi_bimbingan').value = button.getAttribute('data-materi') || '';
     document.getElementById('edit_catatan_pertemuan').value = button.getAttribute('data-catatan-pertemuan') || '';
     document.getElementById('edit_progres_laporan').value = button.getAttribute('data-progres') || '';
-
-    const hasFoto = button.getAttribute('data-has-foto') === '1';
-    const fotoUrl = button.getAttribute('data-foto-url') || '';
-    const fotoInput = document.getElementById('edit_foto_pertemuan');
-    const fotoWrap = document.getElementById('edit_foto_preview_wrap');
-    const fotoImg = document.getElementById('edit_foto_preview');
-    const fotoHelp = document.getElementById('edit_foto_help');
-
-    fotoInput.value = '';
-    if (hasFoto && fotoUrl) {
-      fotoInput.removeAttribute('required');
-      fotoImg.src = fotoUrl;
-      fotoWrap.classList.remove('hidden');
-      fotoHelp.textContent = 'Foto dokumentasi saat ini sudah tersimpan. Pilih file baru jika ingin menggantinya (JPG/PNG/WEBP, maks. 5MB).';
-    } else {
-      fotoInput.setAttribute('required', 'required');
-      fotoImg.src = '';
-      fotoWrap.classList.add('hidden');
-      fotoHelp.textContent = 'Wajib mengunggah foto dokumentasi pertemuan (JPG/PNG/WEBP, maks. 5MB).';
-    }
 
     const catatanRevisi = (button.getAttribute('data-catatan-revisi') || '').trim();
     const catatanBox = document.getElementById('editCatatanRevisiBox');

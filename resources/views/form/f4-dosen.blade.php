@@ -113,9 +113,17 @@
         </span>
       @endif
     </div>
-    <span class="text-xs font-bold px-2.5 py-1 {{ $totalSessions >= 8 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} rounded-lg self-start sm:self-auto">
-      {{ $totalSessions >= 8 ? 'Syarat 8 Sesi Terpenuhi' : 'Kurang ' . (8 - $totalSessions) . ' Sesi Selesai' }}
-    </span>
+    <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+      @if($selectedPengajuan && $pengajuanCount > 0)
+        <button type="button" onclick="openAcceptAllModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[15px]">done_all</span>
+          <span>Accept All ({{ $pengajuanCount }})</span>
+        </button>
+      @endif
+      <span class="text-xs font-bold px-2.5 py-1 {{ $totalSessions >= 8 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} rounded-lg">
+        {{ $totalSessions >= 8 ? 'Syarat 8 Sesi Terpenuhi' : 'Kurang ' . (8 - $totalSessions) . ' Sesi Selesai' }}
+      </span>
+    </div>
   </div>
 
   @if($bimbingans->isEmpty())
@@ -254,7 +262,7 @@
                     class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm transition-colors"
                   >
                     <span class="material-symbols-outlined text-[15px]">task_alt</span>
-                    <span>Selesai Bimbingan</span>
+                    <span>Bimbingan Selesai</span>
                   </button>
                 @endif
 
@@ -393,8 +401,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span class="text-rose-500">*</span></label>
-          <input type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" required onchange="previewSelectedImage(this, 'dosen_add_foto_wrap', 'dosen_add_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Foto Dokumentasi Pertemuan <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input type="file" name="foto_pertemuan" accept="image/jpeg,image/png,image/webp" onchange="previewSelectedImage(this, 'dosen_add_foto_wrap', 'dosen_add_foto_preview')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#0056B3] hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
           <div id="dosen_add_foto_wrap" class="hidden mt-2">
             <img id="dosen_add_foto_preview" src="" alt="Pratinjau Foto" class="w-full max-h-40 object-cover rounded-xl border border-slate-200">
           </div>
@@ -503,7 +511,7 @@
           </button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px]">task_alt</span>
-            <span>Selesaikan Bimbingan</span>
+            <span>Bimbingan Selesai</span>
           </button>
         </div>
       </form>
@@ -555,6 +563,42 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[15px]">send</span>
             <span>Kirim Permintaan Revisi</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Accept All Pengajuan F4 -->
+  <div id="modalAcceptAllF4" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 animate-scale-up">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-sm font-bold text-slate-800">Konfirmasi Accept All ({{ $pengajuanCount }} Pengajuan)</h3>
+        <button type="button" onclick="closeAcceptAllModal()" class="text-slate-400 hover:text-slate-600">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <form method="POST" action="{{ route('bimbingan_f4.accept_all') }}" class="space-y-3.5 mt-4">
+        @csrf
+        <input type="hidden" name="pengajuan_magang_id" value="{{ $selectedPengajuan->id }}">
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          Seluruh <strong>{{ $pengajuanCount }} pengajuan bimbingan</strong> mahasiswa <strong>{{ $selectedPengajuan->mahasiswa->name }}</strong> akan disetujui sekaligus dan berubah status menjadi <strong>Pending</strong>.
+        </div>
+
+        <div>
+          <label for="accept_all_deskripsi" class="block text-xs font-bold text-slate-700 mb-1">Pesan / Link Meeting untuk Semua Sesi <span class="text-rose-500">*</span></label>
+          <textarea id="accept_all_deskripsi" name="deskripsi_jadwal" rows="3" required class="w-full text-xs rounded-xl border border-slate-300 p-2.5 shadow-sm focus:border-emerald-500 focus:ring-emerald-500">Jadwal bimbingan disetujui (Accept All) oleh dosen pembimbing.</textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeAcceptAllModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">done_all</span>
+            <span>Ya, Accept All</span>
           </button>
         </div>
       </form>
@@ -633,6 +677,14 @@
 
   function closeRevisiJadwalModal() {
     document.getElementById('modalRevisiJadwalF4')?.classList.add('hidden');
+  }
+
+  function openAcceptAllModal() {
+    document.getElementById('modalAcceptAllF4')?.classList.remove('hidden');
+  }
+
+  function closeAcceptAllModal() {
+    document.getElementById('modalAcceptAllF4')?.classList.add('hidden');
   }
 </script>
 @endpush

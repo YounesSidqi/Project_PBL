@@ -707,7 +707,7 @@ class PrdCompleteFlowTest extends TestCase
             'alamat_perusahaan' => 'Jl. TB Simatupang Kav. 10',
             'posisi_magang' => 'Cloud Engineer Intern',
             'tanggal_mulai' => '2026-03-01',
-            'tanggal_selesai' => '2026-08-31',
+            'tanggal_selesai' => '2026-09-01',
         ])->assertRedirect();
 
         $pengajuan = PengajuanMagang::where('mahasiswa_id', $this->mahasiswa->id)->first();
@@ -871,7 +871,7 @@ class PrdCompleteFlowTest extends TestCase
             'alamat_perusahaan' => 'Gedung BRI 1, Jl. Jenderal Sudirman Kav.44-46, Jakarta Pusat',
             'posisi_magang' => 'Backend Engineer Intern',
             'tanggal_mulai' => '2026-03-01',
-            'tanggal_selesai' => '2026-08-31',
+            'tanggal_selesai' => '2026-09-01',
         ])->assertRedirect();
 
         $pengajuan = PengajuanMagang::where('mahasiswa_id', $this->mahasiswa->id)->first();

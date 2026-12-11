@@ -9,12 +9,39 @@ use App\Models\Industri;
 use App\Models\PengajuanMagang;
 use App\Models\User;
 use App\Services\FuzzyScoringService;
+use Carbon\Carbon;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class PenilaianController extends Controller
 {
+    /**
+     * Validasi selisih tanggal mulai dan tanggal selesai minimal 6 bulan.
+     */
+    private function minSixMonthsRule(Request $request): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($request): void {
+            $startRaw = $request->input('tanggal_mulai');
+            if (empty($startRaw) || empty($value)) {
+                return;
+            }
+
+            try {
+                $startDate = Carbon::parse((string) $startRaw)->startOfDay();
+                $endDate = Carbon::parse((string) $value)->startOfDay();
+            } catch (\Throwable) {
+                return;
+            }
+
+            $minEndDate = $startDate->copy()->addMonthsNoOverflow(6);
+            if ($endDate->lt($minEndDate)) {
+                $fail('Durasi periode magang minimal 6 bulan (tanggal selesai minimal '.$minEndDate->translatedFormat('d M Y').').');
+            }
+        };
+    }
+
     /**
      * Mahasiswa mengajukan Permintaan Surat Pengantar PKL (Tahap 1) atau Data Perusahaan PKL (Tahap 2).
      */
@@ -28,46 +55,48 @@ class PenilaianController extends Controller
             ->latest()
             ->first();
 
-        // TAHAP 1: Pengajuan Surat Pengantar PKL (Data Diri, Periode Magang, Tujuan Perusahaan & Rencana Periode PKL)
+        // TAHAP 1: Pengajuan Surat Pengantar PKL (Periode Magang, Tujuan Perusahaan & Rencana Periode PKL min. 6 bulan)
         if ($request->input('tahap') === 'surat_pengantar') {
             $request->validate([
-                'name' => 'required|string|max:255',
-                'identifier' => 'required|string|max:50|unique:users,identifier,'.$student->id,
-                'prodi' => 'required|string|max:100',
-                'kelas' => 'required|string|max:30',
-                'angkatan' => 'required|string|max:10',
-                'phone' => 'required|string|max:25',
+                'name' => 'nullable|string|max:255',
+                'identifier' => 'nullable|string|max:50|unique:users,identifier,'.$student->id,
+                'prodi' => 'nullable|string|max:100',
+                'kelas' => 'nullable|string|max:30',
+                'angkatan' => 'nullable|string|max:10',
+                'phone' => 'nullable|string|max:25',
                 'periode_magang' => 'required|string|max:50',
                 'nama_perusahaan' => 'required|string|max:255',
                 'alamat_perusahaan' => 'required|string|max:1000',
                 'posisi_magang' => 'required|string|max:150',
-                'tanggal_mulai' => 'required|date',
-                'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+                'tanggal_mulai' => ['required', 'date'],
+                'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai', $this->minSixMonthsRule($request)],
             ], [
-                'kelas.required' => 'Kelas wajib diisi (contoh: TI-6A).',
-                'angkatan.required' => 'Angkatan wajib diisi (contoh: 2023).',
-                'phone.required' => 'Nomor HP / WhatsApp wajib diisi.',
                 'periode_magang.required' => 'Periode magang wajib dipilih.',
                 'nama_perusahaan.required' => 'Nama perusahaan tujuan wajib diisi.',
                 'alamat_perusahaan.required' => 'Alamat perusahaan tujuan wajib diisi.',
                 'posisi_magang.required' => 'Posisi / bidang PKL wajib diisi.',
                 'tanggal_mulai.required' => 'Rencana tanggal mulai wajib diisi.',
                 'tanggal_selesai.required' => 'Rencana tanggal selesai wajib diisi.',
+                'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
             ]);
 
             if ($existingPengajuan && ! in_array($existingPengajuan->status_surat_pengantar, ['draft', 'ditolak'], true)) {
                 return redirect()->back()
-                    ->with('error', 'Permohonan Surat Pengantar Anda sedang diproses Admin atau sudah diterbitkan.');
+                    ->with('error', 'Permohonan Surat Pengantar Anda sedang diproses Admin Prodi atau sudah diterbitkan.');
             }
 
-            $student->update([
-                'name' => trim((string) $request->name),
-                'identifier' => trim((string) $request->identifier),
-                'prodi' => $request->prodi,
-                'kelas' => strtoupper(trim((string) $request->kelas)),
-                'angkatan' => trim((string) $request->angkatan),
-                'phone' => trim((string) $request->phone),
-            ]);
+            $profileUpdates = array_filter([
+                'name' => $request->filled('name') ? trim((string) $request->name) : null,
+                'identifier' => $request->filled('identifier') ? trim((string) $request->identifier) : null,
+                'prodi' => $request->filled('prodi') ? $request->prodi : null,
+                'kelas' => $request->filled('kelas') ? strtoupper(trim((string) $request->kelas)) : null,
+                'angkatan' => $request->filled('angkatan') ? trim((string) $request->angkatan) : null,
+                'phone' => $request->filled('phone') ? trim((string) $request->phone) : null,
+            ], static fn (?string $val): bool => $val !== null);
+
+            if ($profileUpdates !== []) {
+                $student->update($profileUpdates);
+            }
 
             PengajuanMagang::updateOrCreate(
                 ['mahasiswa_id' => $student->id],
@@ -85,7 +114,7 @@ class PenilaianController extends Controller
             );
 
             return redirect()->back()
-                ->with('success', 'Permohonan Surat Pengantar PKL berhasil dikirim (Status: Pending). Admin Jurusan akan memverifikasi dan menerbitkan surat pengantar Anda.');
+                ->with('success', 'Permohonan Surat Pengantar PKL berhasil dikirim (Status: Pending). Admin Prodi akan memverifikasi dan menerbitkan surat pengantar Anda.');
         }
 
         // TAHAP 2: Pengajuan Perusahaan / Tempat Pelaksanaan PKL
@@ -100,7 +129,7 @@ class PenilaianController extends Controller
 
             if (! $canResubmit) {
                 return redirect()->back()
-                    ->with('error', 'Proteksi Anti-Spam: Usulan perusahaan Anda sedang dalam antrean verifikasi Admin Jurusan (atau telah disahkan). Anda tidak dapat mengirim pengajuan baru kecuali ditolak atau di-reset ke Draft oleh Admin.');
+                    ->with('error', 'Proteksi Anti-Spam: Usulan perusahaan Anda sedang dalam antrean verifikasi Admin Prodi (atau telah disahkan). Anda tidak dapat mengirim pengajuan baru kecuali ditolak atau di-reset ke Draft oleh Admin Prodi.');
             }
         }
 
@@ -160,7 +189,7 @@ class PenilaianController extends Controller
                     'email_pj' => $request->email_pj,
                     'telepon' => $request->telepon,
                     'status_verifikasi' => 'pending',
-                    'catatan_admin' => 'Usulan perusahaan diperbarui oleh mahasiswa dan menunggu verifikasi Admin Jurusan.',
+                    'catatan_admin' => 'Usulan perusahaan diperbarui oleh mahasiswa dan menunggu verifikasi Admin Prodi.',
                 ]);
                 $industri = $oldPendingIndustri;
             } elseif (! $industri) {
@@ -173,7 +202,7 @@ class PenilaianController extends Controller
                     'email_pj' => $request->email_pj,
                     'telepon' => $request->telepon,
                     'status_verifikasi' => 'pending',
-                    'catatan_admin' => 'Usulan perusahaan diajukan oleh mahasiswa. Menunggu pemeriksaan & pengesahan Admin Jurusan.',
+                    'catatan_admin' => 'Usulan perusahaan diajukan oleh mahasiswa. Menunggu pemeriksaan & pengesahan Admin Prodi.',
                 ]);
             } elseif ($industri->status_verifikasi !== 'acc') {
                 $industri->update([
@@ -184,7 +213,7 @@ class PenilaianController extends Controller
                     'email_pj' => $request->email_pj ?: $industri->email_pj,
                     'telepon' => $request->telepon ?: $industri->telepon,
                     'status_verifikasi' => 'pending',
-                    'catatan_admin' => 'Usulan perusahaan diperbarui oleh mahasiswa dan menunggu verifikasi Admin Jurusan.',
+                    'catatan_admin' => 'Usulan perusahaan diperbarui oleh mahasiswa dan menunggu verifikasi Admin Prodi.',
                 ]);
             }
         }
@@ -223,7 +252,7 @@ class PenilaianController extends Controller
             $oldPendingIndustri->delete();
         }
 
-        $statusMsg = "Formulir pengajuan perusahaan \"{$industri->nama_perusahaan}\" berhasil dikirim (Status: Pending). Admin Jurusan akan memeriksa bukti penerimaan dan memverifikasi tempat PKL Anda.";
+        $statusMsg = "Formulir pengajuan perusahaan \"{$industri->nama_perusahaan}\" berhasil dikirim (Status: Pending). Admin Prodi akan memeriksa bukti penerimaan dan memverifikasi tempat PKL Anda.";
 
         return redirect()->back()->with('success', $statusMsg);
     }
@@ -233,6 +262,11 @@ class PenilaianController extends Controller
      */
     public function storeEvaluasiF6(Request $request, PengajuanMagang $pengajuan)
     {
+        if (! $pengajuan->evaluasiF5) {
+            return redirect()->back()
+                ->with('error', 'Penilaian terkunci — menunggu pihak industri mengisi dan menyimpan penilaian (Form F5) terlebih dahulu.');
+        }
+
         $existingF6 = $pengajuan->evaluasiF6;
         if ($existingF6 && $existingF6->is_locked) {
             return redirect()->back()
@@ -284,6 +318,11 @@ class PenilaianController extends Controller
      */
     public function lockEvaluasiF6(Request $request, PengajuanMagang $pengajuan)
     {
+        if (! $pengajuan->evaluasiF5) {
+            return redirect()->back()
+                ->with('error', 'Penilaian terkunci — menunggu pihak industri mengisi dan menyimpan penilaian (Form F5) terlebih dahulu.');
+        }
+
         $evalF6 = $pengajuan->evaluasiF6;
 
         if (! $evalF6) {

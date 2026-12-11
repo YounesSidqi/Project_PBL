@@ -50,8 +50,8 @@
   }
 
   if ($role === 'admin') {
-    $userName = ($user && $user->role === 'admin') ? $user->name : 'Admin JTIK';
-    $userRoleLabel = 'Admin Jurusan TIK';
+    $userName = ($user && $user->role === 'admin') ? $user->name : 'Admin Prodi';
+    $userRoleLabel = 'Admin Prodi ' . ($user?->effective_jurusan ?? 'TIK');
   } elseif ($role === 'kps') {
     $userName = ($user && in_array($user->role, ['kps', 'admin'])) ? $user->name : 'KPS Teknik Informatika';
     $userRoleLabel = 'Koordinator Prodi';

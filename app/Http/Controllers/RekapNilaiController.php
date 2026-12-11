@@ -194,7 +194,7 @@ class RekapNilaiController extends Controller
         $user = Auth::user();
 
         if (! $user || ! in_array($user->role, ['admin', 'kps', 'dosen'], true)) {
-            abort(403, 'Halaman Rekap & Arsip Nilai hanya dapat diakses oleh Admin Jurusan, KPS, dan Dosen Pembimbing.');
+            abort(403, 'Halaman Rekap & Arsip Nilai hanya dapat diakses oleh Admin Prodi, KPS, dan Dosen Pembimbing.');
         }
 
         return $user;
@@ -327,4 +327,3 @@ class RekapNilaiController extends Controller
         ];
     }
 }
-

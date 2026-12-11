@@ -51,7 +51,7 @@ class F1Controller extends Controller
             'company_name' => $request->company_name,
             'internship_title' => $request->internship_title,
             'status' => F1Application::STATUS_PENDING_ADMIN,
-            'notes' => 'Menunggu plotting dosen pembimbing oleh Admin Jurusan '.$student->effective_jurusan.'.',
+            'notes' => 'Menunggu plotting dosen pembimbing oleh Admin Prodi '.$student->effective_jurusan.'.',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -77,7 +77,7 @@ class F1Controller extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Pengajuan rekomendasi dosen pembimbing ('.$dosen->name.') berhasil dikirimkan pada '.$now->translatedFormat('d M Y, H:i').' WIB! Admin Jurusan akan melakukan plotting dosen pembimbing dan meneruskannya ke KPS.');
+        return redirect()->back()->with('success', 'Pengajuan rekomendasi dosen pembimbing ('.$dosen->name.') berhasil dikirimkan pada '.$now->translatedFormat('d M Y, H:i').' WIB! Admin Prodi akan melakukan plotting dosen pembimbing dan meneruskannya ke KPS.');
     }
 
     /**

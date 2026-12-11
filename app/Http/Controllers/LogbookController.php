@@ -11,15 +11,17 @@ use Illuminate\Support\Facades\Auth;
 class LogbookController extends Controller
 {
     /**
-     * Validasi jumlah minimal kata menggunakan str_word_count().
+     * Validasi jumlah kata (minimal 10 kata dan maksimal 200 kata) menggunakan str_word_count().
      */
-    private function minWordsRule(int $minWords = 10): Closure
+    private function wordCountRule(int $minWords = 10, int $maxWords = 200): Closure
     {
-        return function (string $attribute, mixed $value, Closure $fail) use ($minWords): void {
+        return function (string $attribute, mixed $value, Closure $fail) use ($minWords, $maxWords): void {
             $wordCount = str_word_count(trim((string) $value));
 
             if ($wordCount < $minWords) {
                 $fail("Uraian aktivitas minimal {$minWords} kata (saat ini baru {$wordCount} kata).");
+            } elseif ($wordCount > $maxWords) {
+                $fail("Uraian aktivitas maksimal {$maxWords} kata (saat ini {$wordCount} kata).");
             }
         };
     }
@@ -32,7 +34,7 @@ class LogbookController extends Controller
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
-            'content' => ['required', 'string', $this->minWordsRule(10)],
+            'content' => ['required', 'string', $this->wordCountRule(10, 200)],
         ], [
             'subject.required' => 'Topik kegiatan wajib diisi.',
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',
@@ -92,7 +94,7 @@ class LogbookController extends Controller
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
-            'content' => ['required', 'string', $this->minWordsRule(10)],
+            'content' => ['required', 'string', $this->wordCountRule(10, 200)],
         ], [
             'subject.required' => 'Topik kegiatan wajib diisi.',
             'tanggal.required' => 'Tanggal kegiatan wajib dipilih.',

@@ -1,6 +1,6 @@
 @extends('layouts.app', [
   'title' => 'Dashboard Admin - SIM-PKL TIK PNJ',
-  'pageTitle' => 'Dashboard Admin Jurusan',
+  'pageTitle' => 'Dashboard Admin Prodi',
   'breadcrumbParent' => 'Portal Admin',
   'activePage' => 'admin'
 ])

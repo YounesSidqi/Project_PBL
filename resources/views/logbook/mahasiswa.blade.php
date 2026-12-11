@@ -235,7 +235,7 @@
       </button>
     </div>
 
-    <form action="{{ route('logbooks.store') }}" method="POST" class="p-5 space-y-3.5">
+    <form action="{{ route('logbooks.store') }}" method="POST" class="p-5 space-y-3.5" onsubmit="return checkLogbookWordLimit('add-logbook-content', 'add-word-limit-error')">
       @csrf
       <input type="hidden" name="form_mode" value="create">
 
@@ -262,9 +262,10 @@
       <div>
         <div class="flex items-center justify-between mb-1">
           <label class="block text-xs font-bold text-slate-700">Uraian Aktivitas <span class="text-rose-500">*</span></label>
-          <span id="add-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 10 kata</span>
+          <span id="add-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 200 kata</span>
         </div>
-        <textarea name="content" id="add-logbook-content" required rows="4" oninput="updateWordCounter('add-logbook-content', 'add-content-word-counter')" placeholder="Tuliskan detail pekerjaan dan capaian hari ini (minimal 10 kata)..." class="w-full p-3 bg-slate-50 border {{ $isCreateError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isCreateError ? old('content') : '' }}</textarea>
+        <textarea name="content" id="add-logbook-content" required rows="4" oninput="updateWordCounter('add-logbook-content', 'add-content-word-counter', 'btn-submit-add-log', 'add-word-limit-error')" placeholder="Tuliskan detail pekerjaan dan capaian hari ini (10 – 200 kata)..." class="w-full p-3 bg-slate-50 border {{ $isCreateError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isCreateError ? old('content') : '' }}</textarea>
+        <p id="add-word-limit-error" class="hidden mt-1 text-[11px] font-semibold text-rose-600"></p>
         @if($isCreateError)
           @error('content')
             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
@@ -274,7 +275,7 @@
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
         <button type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100" onclick="toggleModal('modal-add-log')">Batal</button>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] text-white font-bold text-xs">Simpan</button>
+        <button type="submit" id="btn-submit-add-log" class="px-4 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs">Simpan</button>
       </div>
     </form>
   </div>
@@ -316,7 +317,7 @@
       </button>
     </div>
 
-    <form id="form-edit-log" method="POST" action="{{ $isEditError && old('edit_logbook_id') ? url('/logbooks/' . old('edit_logbook_id')) : '' }}" class="p-5 space-y-3.5">
+    <form id="form-edit-log" method="POST" action="{{ $isEditError && old('edit_logbook_id') ? url('/logbooks/' . old('edit_logbook_id')) : '' }}" class="p-5 space-y-3.5" onsubmit="return checkLogbookWordLimit('edit-logbook-content', 'edit-word-limit-error')">
       @csrf
       @method('PUT')
       <input type="hidden" name="form_mode" value="edit">
@@ -345,9 +346,10 @@
       <div>
         <div class="flex items-center justify-between mb-1">
           <label class="block text-xs font-bold text-slate-700">Uraian Aktivitas <span class="text-rose-500">*</span></label>
-          <span id="edit-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 10 kata</span>
+          <span id="edit-content-word-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">0 / 200 kata</span>
         </div>
-        <textarea name="content" id="edit-logbook-content" required rows="4" oninput="updateWordCounter('edit-logbook-content', 'edit-content-word-counter')" class="w-full p-3 bg-slate-50 border {{ $isEditError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isEditError ? old('content') : '' }}</textarea>
+        <textarea name="content" id="edit-logbook-content" required rows="4" oninput="updateWordCounter('edit-logbook-content', 'edit-content-word-counter', 'btn-submit-edit-log', 'edit-word-limit-error')" class="w-full p-3 bg-slate-50 border {{ $isEditError && $errors->has('content') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200' }} rounded-xl text-xs">{{ $isEditError ? old('content') : '' }}</textarea>
+        <p id="edit-word-limit-error" class="hidden mt-1 text-[11px] font-semibold text-rose-600"></p>
         @if($isEditError)
           @error('content')
             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
@@ -357,7 +359,7 @@
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
         <button type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100" onclick="toggleModal('modal-edit-log')">Batal</button>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0056B3] text-white font-bold text-xs">Simpan</button>
+        <button type="submit" id="btn-submit-edit-log" class="px-4 py-2 rounded-xl bg-[#0056B3] hover:bg-[#00428A] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs">Simpan</button>
       </div>
     </form>
   </div>
@@ -416,23 +418,62 @@
     return matches ? matches.length : 0;
   }
 
-  function updateWordCounter(textareaId, counterId, minWords = 10) {
+  function updateWordCounter(textareaId, counterId, submitBtnId, errorId, minWords = 10, maxWords = 200) {
     const textarea = document.getElementById(textareaId);
     const counter = document.getElementById(counterId);
+    const submitBtn = submitBtnId ? document.getElementById(submitBtnId) : null;
+    const errorEl = errorId ? document.getElementById(errorId) : null;
     if (!textarea || !counter) return;
 
     const count = countWords(textarea.value);
-    if (count >= minWords) {
-      counter.textContent = `${count} / ${minWords} kata ✓`;
+    if (count > maxWords) {
+      counter.textContent = `${count} / ${maxWords} kata (Melebihi batas!)`;
+      counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300';
+      if (submitBtn) submitBtn.disabled = true;
+      if (errorEl) {
+        errorEl.textContent = `Uraian aktivitas maksimal ${maxWords} kata (saat ini ${count} kata). Kurangi ${count - maxWords} kata agar dapat dikirim.`;
+        errorEl.classList.remove('hidden');
+      }
+    } else if (count >= minWords) {
+      counter.textContent = `${count} / ${maxWords} kata ✓`;
       counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      if (submitBtn) submitBtn.disabled = false;
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
     } else if (count > 0) {
-      const remaining = minWords - count;
-      counter.textContent = `${count} / ${minWords} kata (kurang ${remaining})`;
+      counter.textContent = `${count} / ${maxWords} kata (Min. ${minWords})`;
       counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      if (submitBtn) submitBtn.disabled = false;
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
     } else {
-      counter.textContent = `0 / ${minWords} kata`;
+      counter.textContent = `0 / ${maxWords} kata`;
       counter.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+      if (submitBtn) submitBtn.disabled = false;
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
     }
+  }
+
+  function checkLogbookWordLimit(textareaId, errorId, maxWords = 200) {
+    const textarea = document.getElementById(textareaId);
+    const errorEl = document.getElementById(errorId);
+    if (!textarea) return true;
+    const count = countWords(textarea.value);
+    if (count > maxWords) {
+      if (errorEl) {
+        errorEl.textContent = `Uraian aktivitas maksimal ${maxWords} kata (saat ini ${count} kata).`;
+        errorEl.classList.remove('hidden');
+      }
+      return false;
+    }
+    return true;
   }
 
   function openEditLogbookModal(id, subject, tanggal, content) {
@@ -441,13 +482,13 @@
     document.getElementById('edit-logbook-tanggal').value = tanggal;
     document.getElementById('edit-logbook-subject').value = subject;
     document.getElementById('edit-logbook-content').value = content;
-    updateWordCounter('edit-logbook-content', 'edit-content-word-counter');
+    updateWordCounter('edit-logbook-content', 'edit-content-word-counter', 'btn-submit-edit-log', 'edit-word-limit-error');
     toggleModal('modal-edit-log');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    updateWordCounter('add-logbook-content', 'add-content-word-counter');
-    updateWordCounter('edit-logbook-content', 'edit-content-word-counter');
+    updateWordCounter('add-logbook-content', 'add-content-word-counter', 'btn-submit-add-log', 'add-word-limit-error');
+    updateWordCounter('edit-logbook-content', 'edit-content-word-counter', 'btn-submit-edit-log', 'edit-word-limit-error');
   });
 
   function openDeleteLogbookModal(id, subject) {

@@ -100,67 +100,101 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-3" id="student-list-container">
-    @forelse($students ?? [] as $index => $st)
-      @php
-        $initials = collect(explode(' ', $st->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
-        $stLogbooksCount = $st->logbooks ? $st->logbooks->count() : 0;
-        $stPendingCount = $st->logbooks ? $st->logbooks->where('status', 'pending')->count() : 0;
-        $pm = $st->pengajuanMagangAktif;
-        $stPengajuanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'pengajuan')->count() : 0;
-        $stBerjalanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'berjalan')->count() : 0;
-        $companyName = $pm?->industri?->nama_perusahaan ?? $st->company ?? 'Belum Ada Tempat PKL';
-      @endphp
-      <div class="student-card p-4 rounded-xl bg-white border border-slate-200 hover:border-[#0056B3]/40 transition-all" data-status="{{ $stPendingCount > 0 ? 'review' : 'uptodate' }}" data-name="{{ strtolower($st->name . ' ' . $st->identifier) }}">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-[#0056B3] text-white flex items-center justify-center font-bold text-xs shrink-0">
-              {{ $initials }}
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-sm sm:text-base font-bold font-heading text-slate-800">{{ $st->name }}</h3>
-                <span class="px-2 py-0.5 rounded bg-blue-50 text-[#0056B3] text-[11px] font-mono font-semibold">{{ $st->identifier }}</span>
-                @if($stPendingCount > 0)
-                  <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">{{ $stPendingCount }} Perlu Review</span>
-                @else
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Logbook Aman</span>
-                @endif
-                @if($stPengajuanBimbinganCount > 0)
-                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#0056B3] border border-blue-200 text-[10px] font-bold">{{ $stPengajuanBimbinganCount }} Pengajuan Bimbingan</span>
-                @endif
-                @if($stBerjalanBimbinganCount > 0)
-                  <span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#02796B] border border-teal-200 text-[10px] font-bold">Bimbingan Berjalan</span>
-                @endif
+  <div class="overflow-x-auto rounded-xl border border-slate-200" id="student-list-container">
+    <table class="w-full text-left text-xs text-slate-600">
+      <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase border-b border-slate-200">
+        <tr>
+          <th class="py-3 px-3.5 text-center w-10">No</th>
+          <th class="py-3 px-3.5">Mahasiswa</th>
+          <th class="py-3 px-3.5">Perusahaan Mitra</th>
+          <th class="py-3 px-3.5 text-center">Logbook (F3)</th>
+          <th class="py-3 px-3.5 text-center">Bimbingan (F4)</th>
+          <th class="py-3 px-3.5 text-center">Status Nilai</th>
+          <th class="py-3 px-3.5 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 font-medium">
+        @forelse($students ?? [] as $index => $st)
+          @php
+            $stLogbooksCount = $st->logbooks ? $st->logbooks->count() : 0;
+            $stPendingCount = $st->logbooks ? $st->logbooks->where('status', 'pending')->count() : 0;
+            $pm = $st->pengajuanMagangAktif;
+            $stSelesaiBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->whereIn('status', \App\Models\BimbinganF4::completedStatuses())->count() : 0;
+            $stPengajuanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'pengajuan')->count() : 0;
+            $stBerjalanBimbinganCount = $pm && $pm->bimbingans ? $pm->bimbingans->where('status', 'berjalan')->count() : 0;
+            $companyName = $pm?->industri?->nama_perusahaan ?? $st->company ?? 'Belum Ada Tempat PKL';
+            $hasF5 = (bool) ($pm?->evaluasiF5);
+            $hasF6 = (bool) ($pm?->evaluasiF6);
+            $finalGrade = $pm?->grade;
+          @endphp
+          <tr class="student-card hover:bg-slate-50/80 transition-colors" data-status="{{ $stPendingCount > 0 ? 'review' : 'uptodate' }}" data-name="{{ strtolower($st->name . ' ' . $st->identifier . ' ' . $companyName) }}">
+            <td class="py-3 px-3.5 text-center font-mono text-slate-400">{{ $index + 1 }}</td>
+            <td class="py-3 px-3.5">
+              <div class="font-bold text-slate-900">{{ $st->name }}</div>
+              <div class="text-[11px] font-mono text-slate-500">
+                {{ $st->identifier }}@if($st->kelas) • {{ $st->kelas }}@endif
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">
-                {{ $companyName }} • {{ $st->email }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0 justify-end flex-wrap">
-            <span class="text-xs font-mono text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-              {{ $stLogbooksCount }} Jurnal
-            </span>
-            <a href="{{ route('logbook.dosen', ['student_id' => $st->id]) }}" class="bg-[#0056B3] hover:bg-[#00428A] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-              <span class="material-symbols-outlined text-[15px]">rate_review</span>
-              <span>Logbook (F3)</span>
-            </a>
-            <a href="{{ route('form.f4.dosen', $pm ? ['pengajuan_id' => $pm->id] : []) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-              Bimbingan (F4)
-            </a>
-            <a href="{{ route('form.f6.dosen', $pm ? ['pengajuan_id' => $pm->id] : []) }}" class="bg-teal-50 hover:bg-teal-100 text-[#02796B] border border-teal-200 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-              Evaluasi (F6)
-            </a>
-          </div>
-        </div>
-      </div>
-    @empty
-      <div class="p-6 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
-        Belum ada mahasiswa bimbingan yang ditetapkan oleh KPS.
-      </div>
-    @endforelse
+            </td>
+            <td class="py-3 px-3.5">
+              <div class="font-semibold text-slate-800">{{ $companyName }}</div>
+              @if($pm?->periode_magang)
+                <span class="text-[10px] font-bold text-[#0056B3]">{{ $pm->periode_magang }}</span>
+              @endif
+            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="font-mono font-bold text-slate-800">{{ $stLogbooksCount }} Jurnal</div>
+              @if($stPendingCount > 0)
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">{{ $stPendingCount }} Perlu Review</span>
+              @else
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Aman</span>
+              @endif
+            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="font-mono font-bold {{ $stSelesaiBimbinganCount >= 8 ? 'text-emerald-700' : 'text-slate-800' }}">
+                {{ $stSelesaiBimbinganCount }}/8 Sesi
+              </div>
+              @if($stPengajuanBimbinganCount > 0)
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-blue-50 text-[#0056B3] border border-blue-200 text-[10px] font-bold">{{ $stPengajuanBimbinganCount }} Pengajuan</span>
+              @elseif($stBerjalanBimbinganCount > 0)
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-teal-50 text-[#02796B] border border-teal-200 text-[10px] font-bold">Berjalan</span>
+              @endif
+            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              @if($finalGrade)
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold text-[11px]">
+                  {{ $pm->nilai_akhir_fuzzy }} ({{ $finalGrade }})
+                </span>
+              @elseif(!$hasF5)
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold">Menunggu F5 Industri</span>
+              @elseif(!$hasF6)
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Siap Dinilai (F6)</span>
+              @else
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#0056B3] border border-blue-200 text-[10px] font-bold">Siap Hitung F7</span>
+              @endif
+            </td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <a href="{{ route('logbook.dosen', ['student_id' => $st->id]) }}" class="bg-[#0056B3] hover:bg-[#00428A] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors">
+                  Logbook (F3)
+                </a>
+                <a href="{{ route('form.f4.dosen', $pm ? ['pengajuan_id' => $pm->id] : []) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors">
+                  Bimbingan (F4)
+                </a>
+                <a href="{{ route('form.f6.dosen', $pm ? ['pengajuan_id' => $pm->id] : []) }}" class="bg-teal-50 hover:bg-teal-100 text-[#02796B] border border-teal-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors">
+                  Evaluasi (F6)
+                </a>
+              </div>
+            </td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400">
+              Belum ada mahasiswa bimbingan yang ditetapkan oleh KPS.
+            </td>
+          </tr>
+        @endforelse
+      </tbody>
+    </table>
   </div>
 </div>
 @endsection

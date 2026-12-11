@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
 
         $adminList = [
             [
-                'name' => 'Admin Jurusan TI',
+                'name' => 'Admin Prodi TI',
                 'email' => 'admin.ti@pnj.ac.id',
                 'identifier' => '198001012005011001',
                 'role' => 'admin',
@@ -52,7 +52,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
             ],
             [
-                'name' => 'Admin Jurusan TMJ',
+                'name' => 'Admin Prodi TMJ',
                 'email' => 'admin.tmj@pnj.ac.id',
                 'identifier' => '198001012005011002',
                 'role' => 'admin',
@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
             ],
             [
-                'name' => 'Admin Jurusan TMD',
+                'name' => 'Admin Prodi TMD',
                 'email' => 'admin.tmd@pnj.ac.id',
                 'identifier' => '198001012005011003',
                 'role' => 'admin',
@@ -74,7 +74,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
             ],
             [
-                'name' => 'Admin Jurusan RKS',
+                'name' => 'Admin Prodi RKS',
                 'email' => 'admin.rks@pnj.ac.id',
                 'identifier' => '198001012005011004',
                 'role' => 'admin',

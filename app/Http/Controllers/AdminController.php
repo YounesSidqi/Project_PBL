@@ -31,7 +31,7 @@ class AdminController extends Controller
         }
 
         if ($admin->role === 'admin' && ! $admin->hasSameJurusanAs($targetUser)) {
-            abort(403, "Akses ditolak: Admin Jurusan {$admin->effective_jurusan} tidak diizinkan mengakses atau memproses data jurusan {$targetUser->effective_jurusan}.");
+            abort(403, "Akses ditolak: Admin Prodi {$admin->effective_jurusan} tidak diizinkan mengakses atau memproses data prodi {$targetUser->effective_jurusan}.");
         }
     }
 
@@ -183,7 +183,7 @@ class AdminController extends Controller
         /** @var User|null $admin */
         $admin = Auth::user();
         $now = now();
-        $adminLabel = $admin ? "{$admin->name} (Admin {$admin->effective_jurusan})" : 'Admin Jurusan';
+        $adminLabel = $admin ? "{$admin->name} (Admin Prodi {$admin->effective_jurusan})" : 'Admin Prodi';
 
         $application->update([
             'dosen_id' => $dosen->id,
@@ -247,7 +247,7 @@ class AdminController extends Controller
         /** @var User|null $admin */
         $admin = Auth::user();
         $now = now();
-        $adminLabel = $admin ? "{$admin->name} (Admin {$admin->effective_jurusan})" : 'Admin Jurusan';
+        $adminLabel = $admin ? "{$admin->name} (Admin Prodi {$admin->effective_jurusan})" : 'Admin Prodi';
         $existingF1 = $student->latestF1Application;
 
         $application = F1Application::updateOrCreate(
@@ -310,7 +310,7 @@ class AdminController extends Controller
         $resolvedJurusan = User::resolveJurusanCode($request->input('jurusan'), $request->input('prodi'));
 
         if ($admin && $admin->role === 'admin' && $resolvedJurusan && $resolvedJurusan !== $admin->effective_jurusan) {
-            abort(403, "Akses ditolak: Admin Jurusan {$admin->effective_jurusan} hanya dapat mendaftarkan mahasiswa jurusan {$admin->effective_jurusan}.");
+            abort(403, "Akses ditolak: Admin Prodi {$admin->effective_jurusan} hanya dapat mendaftarkan mahasiswa prodi {$admin->effective_jurusan}.");
         }
 
         $defaultPassword = 'password123';
@@ -610,7 +610,7 @@ class AdminController extends Controller
             'email_pj' => $request->email_pj,
             'telepon' => $request->telepon,
             'status_verifikasi' => 'pending',
-            'catatan_admin' => 'Didaftarkan langsung oleh Admin Jurusan TIK.',
+            'catatan_admin' => 'Didaftarkan langsung oleh Admin Prodi.',
         ]);
 
         return $this->accIndustri($request, $industri);
@@ -697,7 +697,7 @@ class AdminController extends Controller
             $industri->update([
                 'user_id' => $user->id,
                 'status_verifikasi' => 'acc',
-                'catatan_admin' => "Telah diverifikasi oleh Admin Jurusan TIK. Akun DUDI: {$user->email} (ID: {$user->identifier}).",
+                'catatan_admin' => "Telah diverifikasi oleh Admin Prodi. Akun DUDI: {$user->email} (ID: {$user->identifier}).",
             ]);
 
             try {
@@ -726,7 +726,7 @@ class AdminController extends Controller
 
         $industri->update([
             'status_verifikasi' => 'acc',
-            'catatan_admin' => 'Telah diverifikasi dan disahkan oleh Admin Jurusan TIK.',
+            'catatan_admin' => 'Telah diverifikasi dan disahkan oleh Admin Prodi.',
         ]);
 
         return null;
@@ -948,7 +948,7 @@ class AdminController extends Controller
                     'internship_title' => $pengajuan?->judul_magang ?? ($pengajuan?->posisi_magang ?? 'Praktik Kerja Lapangan Vokasi'),
                     'status' => 'approved',
                     'approved_at' => now(),
-                    'notes' => 'Ditetapkan langsung oleh Admin Jurusan TIK.',
+                    'notes' => 'Ditetapkan langsung oleh Admin Prodi.',
                 ]
             );
         } else {
